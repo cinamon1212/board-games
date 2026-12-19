@@ -1,12 +1,12 @@
 'use client'
 
-import { Player } from '@/types'
+import { PlayerId } from '@/types'
 
 type BooleanInputProps = {
   name: string
-  value: Player | ''
+  value: PlayerId | ''
   checked: boolean
-  onChange: (value: Player) => void
+  onChange: (value: PlayerId) => void
   disabled?: boolean
 }
 
@@ -23,7 +23,7 @@ export const BooleanInput = ({
       name={name}
       value={value}
       checked={checked}
-      onChange={(e) => onChange(e.target.value as Player)}
+      onChange={(e) => onChange(e.target.value as PlayerId)}
       disabled={disabled}
       style={{
         marginTop: '15px',

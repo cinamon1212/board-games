@@ -2,26 +2,30 @@
 
 import { FormEvent, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useSelector } from 'react-redux'
 
-import { PLAYERS_LIST } from '@/data'
 import { useAdmin } from '@/hooks'
+import { BooleanResultValue, GameTitles, NumericResultValue } from '@/types'
+import {
+  useAppDispatch,
+  setMessage,
+  saveGameResult,
+  selectPlayersById,
+} from '@/store'
+import { ButtonPrimary } from '@/app/styles'
+import { GAME_RESULT_MESSAGES } from '@/constants'
 
 import {
-  BooleanResultValue,
-  GameTitles,
-  NumericResultValue,
-  Player,
-} from '@/types'
-
-import { useAppDispatch, setMessage, saveGameResult } from '@/store'
-
+  buildBooleanResults,
+  buildNumericResults,
+  getErrorMessage,
+} from './helpers'
+import { PlayerFormRow } from './PlayerFormRow'
 import {
   AddPlayerButton,
   ButtonDescription,
   CloseButton,
-  Field,
   FieldGroup,
-  FieldLabel,
   FormActions,
   FormContent,
   FormHeader,
@@ -29,15 +33,8 @@ import {
   FormTitle,
   ModalCard,
   ModalOverlay,
-  PlayerRow,
-  RemovePlayerButton,
 } from './styles'
-
-import { ButtonPrimary } from '@/app/styles'
-
-import { Select } from '../Select'
-import { BooleanInput } from '../BooleanInput'
-import { NumericInput } from '../NumericInput'
+import { useGameResultForm } from './useGameResultForm'
 
 type GameButtonProps = {
   title: GameTitles
@@ -45,77 +42,30 @@ type GameButtonProps = {
   isBoolean?: boolean
 }
 
-type Row = {
-  id: string
-  player: Player | ''
-  score?: string
-}
-
-const createId = () =>
-  globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
-
-const createRow = (isNumeric: boolean): Row => ({
-  id: createId(),
-  player: '' as const,
-  ...(isNumeric ? { score: '' } : {}),
-})
-
-const buildNumericResults = (rows: Row[]): NumericResultValue => {
-  if (!rows.length) throw new Error('Добавьте хотя бы одного игрока.')
-
-  return rows.reduce<NumericResultValue>((acc, { player, score }) => {
-    if (!player) throw new Error('Выберите игрока для каждой строки.')
-    if (!score?.trim())
-      throw new Error(`Укажите результат для игрока "${player}".`)
-
-    const parsed = Number(score)
-    if (!Number.isFinite(parsed))
-      throw new Error(`Некорректный результат для игрока "${player}".`)
-    if (player in acc) throw new Error('Игрок не может быть добавлен дважды.')
-
-    acc[player] = parsed
-    return acc
-  }, {})
-}
-
-const buildBooleanResults = (
-  rows: Row[],
-  winner: Player,
-): BooleanResultValue => {
-  if (!rows.length) throw new Error('Добавьте хотя бы одного игрока.')
-  if (!winner) throw new Error('Выберите победителя.')
-
-  const players: Player[] = []
-  for (const { player } of rows) {
-    if (!player) throw new Error('Выберите игрока для каждой строки.')
-    if (players.includes(player))
-      throw new Error('Игрок не может быть добавлен дважды.')
-    players.push(player)
-  }
-
-  return players.reduce<BooleanResultValue>((acc, player) => {
-    acc[player] = player === winner
-    return acc
-  }, {})
-}
-
-const getErrorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : 'Не удалось отправить результат.'
-
-const getSelectedPlayers = (rows: Row[]): Player[] =>
-  rows.map(({ player }) => player).filter(Boolean) as Player[]
-
 export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
   const dispatch = useAppDispatch()
   const { isAdmin, isLoading, user } = useAdmin()
+  const playersById = useSelector(selectPlayersById)
 
   const [isOpen, setIsOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [rows, setRows] = useState<Row[]>(() => [createRow(!isBoolean)])
-  const [winner, setWinner] = useState<Player | ''>('')
 
-  const selectedPlayers = getSelectedPlayers(rows)
+  const {
+    rows,
+    winner,
+    selectedPlayers,
+    isValid,
+    addRow,
+    removeRow,
+    updatePlayer,
+    updateScore,
+    setWinner,
+    resetForm,
+  } = useGameResultForm(isBoolean)
 
+  const hasFreePlayers = rows.length < Object.keys(playersById).length
+
+  // Блокируем скролл и закрываем по Esc, пока модалка открыта
   useEffect(() => {
     if (!isOpen) return
 
@@ -138,46 +88,14 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
     setIsOpen(false)
   }
 
-  const resetForm = () => {
-    setWinner('')
-    setRows([createRow(!isBoolean)])
-  }
-
-  const addRow = () => setRows((prev) => [...prev, createRow(!isBoolean)])
-
-  const removeRow = (id: string) => {
-    setRows((prev) => {
-      if (prev.length === 1) return [createRow(!isBoolean)]
-
-      const removed = prev.find((r) => r.id === id)
-      if (removed?.player === winner) setWinner('' as const)
-
-      return prev.filter((r) => r.id !== id)
-    })
-  }
-
-  const updatePlayer = (id: string, value: string) => {
-    setRows((prev) =>
-      prev.map((row) =>
-        row.id === id ? { ...row, player: value as Player | '' } : row,
-      ),
-    )
-  }
-
-  const updateScore = (id: string, score: string) => {
-    setRows((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, score } : row)),
-    )
-  }
-
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    if (!user) return
+    if (!user || !isValid) return
 
     setIsSubmitting(true)
     try {
-      const results = isBoolean
-        ? buildBooleanResults(rows, winner as Player)
+      const results: NumericResultValue | BooleanResultValue = isBoolean
+        ? buildBooleanResults(rows, winner)
         : buildNumericResults(rows)
 
       await dispatch(
@@ -192,7 +110,7 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
       dispatch(
         setMessage({
           type: 'success',
-          value: 'Результат игры успешно отправлен.',
+          value: GAME_RESULT_MESSAGES.saved,
         }),
       )
 
@@ -211,11 +129,6 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
   }
 
   if (isLoading || !user || !isAdmin) return null
-
-  const availablePlayers = (current: Player | '') =>
-    PLAYERS_LIST.filter(
-      ({ name }) => name === current || !selectedPlayers.includes(name),
-    )
 
   return (
     <>
@@ -255,83 +168,46 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
 
               <FormContent onSubmit={handleSubmit}>
                 <FieldGroup>
-                  {rows.map((row) => (
-                    <PlayerRow key={row.id}>
-                      <Field>
-                        <FieldLabel htmlFor={`player-${row.id}`}>
-                          Игрок
-                        </FieldLabel>
-
-                        <Select
-                          value={row.player}
-                          onChange={(value) => updatePlayer(row.id, value)}
-                          isDisabled={isSubmitting}
-                          options={availablePlayers(row.player).map(
-                            ({ name }) => ({
-                              value: name,
-                              label: name,
-                            }),
-                          )}
-                        />
-                      </Field>
-
-                      {isBoolean ? (
-                        <Field>
-                          <FieldLabel>Победитель</FieldLabel>
-                          <BooleanInput
-                            name={`winner-${title}`}
-                            value={row.player}
-                            checked={winner === row.player}
-                            onChange={(value) => setWinner(value)}
-                            disabled={isSubmitting || !row.player}
-                          />
-                        </Field>
-                      ) : (
-                        <Field>
-                          <FieldLabel htmlFor={`score-${row.id}`}>
-                            Результат
-                          </FieldLabel>
-
-                          <NumericInput
-                            id={`score-${row.id}`}
-                            type='number'
-                            inputMode='numeric'
-                            placeholder='0'
-                            value={row.score ?? ''}
-                            onChange={(e) =>
-                              updateScore(row.id, e.target.value)
-                            }
-                            disabled={isSubmitting}
-                          />
-                        </Field>
-                      )}
-                      <RemovePlayerButton
-                        type='button'
-                        onClick={() => removeRow(row.id)}
-                        disabled={isSubmitting}
-                      >
-                        Удалить
-                      </RemovePlayerButton>
-                    </PlayerRow>
+                  {rows.map((row, index) => (
+                    <PlayerFormRow
+                      // Строки без id: состояние полей целиком в rows, поэтому ключ по индексу безопасен
+                      key={index}
+                      index={index}
+                      row={row}
+                      title={title}
+                      isBoolean={isBoolean}
+                      isSubmitting={isSubmitting}
+                      winner={winner}
+                      playersById={playersById}
+                      selectedPlayers={selectedPlayers}
+                      onUpdatePlayer={updatePlayer}
+                      onUpdateScore={updateScore}
+                      onRemove={removeRow}
+                      onSetWinner={setWinner}
+                    />
                   ))}
 
                   <AddPlayerButton
                     type='button'
                     onClick={addRow}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !hasFreePlayers}
                   >
                     Добавить игрока
                   </AddPlayerButton>
 
                   <ButtonDescription>
-                    Игроки берутся из списка players.ts, повторения отключены.
+                    Список игроков общий для всех игр, одного игрока нельзя
+                    добавить дважды.
                     {isBoolean &&
                       ' Выберите одного победителя из добавленных игроков.'}
                   </ButtonDescription>
                 </FieldGroup>
 
                 <FormActions>
-                  <ButtonPrimary type='submit' disabled={isSubmitting}>
+                  <ButtonPrimary
+                    type='submit'
+                    disabled={isSubmitting || !isValid}
+                  >
                     {isSubmitting ? 'Сохраняем...' : 'Добавить результат'}
                   </ButtonPrimary>
                 </FormActions>

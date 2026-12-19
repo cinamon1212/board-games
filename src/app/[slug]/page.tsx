@@ -18,7 +18,7 @@ import {
 import { usePathname } from 'next/navigation'
 
 import { getGameByPath } from '@/helpers'
-import { selectGames } from '@/store'
+import { selectGames, selectPlayersById, selectPlayersLoading } from '@/store'
 
 import { PlayerScores } from '@/types'
 import { NumGamePage } from './NumGamePage'
@@ -41,6 +41,8 @@ const GamePage = () => {
 
   // Получаем все игры из Redux - стабильный мемоизированный селектор
   const allGames = useSelector(selectGames)
+  const playersById = useSelector(selectPlayersById)
+  const playersLoading = useSelector(selectPlayersLoading)
 
   // Находим игру по пути с использованием useMemo для стабильности
   const game = useMemo(() => {
@@ -49,6 +51,11 @@ const GamePage = () => {
 
   if (!game) {
     return <div>Игра не найдена</div>
+  }
+
+  // Без профилей вместо имён и цветов в статистике были бы id
+  if (playersLoading) {
+    return <div>Загрузка игроков...</div>
   }
 
   const { title, slug, games, isBoolean, params } = game
@@ -68,6 +75,7 @@ const GamePage = () => {
           title={title}
           slug={slug}
           params={params}
+          playersById={playersById}
         />
       </AuthGuard>
     )
@@ -80,6 +88,7 @@ const GamePage = () => {
           slug={slug}
           numGames={numGames}
           params={params}
+          playersById={playersById}
         />
       </AuthGuard>
     )

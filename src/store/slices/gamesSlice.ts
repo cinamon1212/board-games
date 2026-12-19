@@ -4,10 +4,17 @@ import {
   createSlice,
   PayloadAction,
 } from '@reduxjs/toolkit'
-import { get, ref, set } from 'firebase/database'
+import { ref, set } from 'firebase/database'
 
-import { getFirebaseAuth, getFirebaseDatabase, normalizeGames } from '@/helpers'
-import { Games, GameInfo, GameTitles } from '@/types'
+import { FIREBASE_ERRORS, GAMES_ERRORS } from '@/constants'
+import {
+  ensureFirebaseAuthReady,
+  getFirebaseAuth,
+  getFirebaseDatabase,
+  normalizeGames,
+  readNode,
+} from '@/helpers'
+import { FirebaseGame, Games, GameInfo, GameTitles } from '@/types'
 import type { RootState } from '@/store'
 
 import { logout } from './authSlice'
@@ -38,23 +45,14 @@ const initialState: GamesState = {
 }
 
 /**
- * Убедиться, что Firebase Auth готов
- */
-const ensureFirebaseAuthReady = async () => {
-  const firebaseAuth = getFirebaseAuth() as ReturnType<
-    typeof getFirebaseAuth
-  > & {
-    authStateReady?: () => Promise<void>
-  }
-
-  if (typeof firebaseAuth.authStateReady === 'function') {
-    await firebaseAuth.authStateReady()
-  }
-}
-
-/**
- * Thunk для загрузки игр из Firebase
- * Загружает данные из results/boolean и results/numeric
+ * Thunk для загрузки игр из Firebase.
+ *
+ * Структура данных:
+ *   results/boolean/{slug}/{title, games, isBoolean, imgPath, params}
+ *   results/numeric/{slug}/{title, games, isBoolean, imgPath, params}
+ *
+ * games — массив объектов формата Record<playerId, number|boolean>
+ * (или { teams: [{ players: [...ids], score }] } для командных игр).
  */
 export const fetchGames = createAsyncThunk<
   Games,
@@ -62,31 +60,21 @@ export const fetchGames = createAsyncThunk<
   { rejectValue: string }
 >('games/fetchGames', async (_, { rejectWithValue }) => {
   try {
-    // Redux может уже знать JWT из localStorage, а Firebase Auth ещё восстанавливает currentUser — без этого RTDB даёт Permission denied
     await ensureFirebaseAuthReady()
 
-    const firebaseAuth = getFirebaseAuth()
-    if (!firebaseAuth.currentUser) {
-      return rejectWithValue(
-        'Сессия Firebase не восстановлена. Выйдите и войдите снова.',
-      )
+    if (!getFirebaseAuth().currentUser) {
+      return rejectWithValue(FIREBASE_ERRORS.sessionNotRestored)
     }
 
-    const database = getFirebaseDatabase()
-    const [booleanSnapshot, numericSnapshot] = await Promise.all([
-      get(ref(database, 'results/boolean')),
-      get(ref(database, 'results/numeric')),
+    const [booleanData, numericData] = await Promise.all([
+      readNode('results/boolean'),
+      readNode('results/numeric'),
     ])
 
-    const booleanData = booleanSnapshot.val()
-    const numericData = numericSnapshot.val()
-
-    const normalizedGames = normalizeGames(booleanData, numericData)
-
-    return normalizedGames
+    return normalizeGames(booleanData, numericData)
   } catch (error) {
     console.error('[fetchGames] Error:', error)
-    return rejectWithValue('Не удалось загрузить игры из Firebase.')
+    return rejectWithValue(GAMES_ERRORS.loadFailed)
   }
 })
 
@@ -104,23 +92,21 @@ export const saveGameResult = createAsyncThunk<
 
     const firebaseAuth = getFirebaseAuth()
     if (!firebaseAuth.currentUser) {
-      return rejectWithValue('Необходимо авторизоваться.')
+      return rejectWithValue(GAMES_ERRORS.authRequired)
     }
 
-    const database = getFirebaseDatabase()
     const type = payload.isBoolean ? 'boolean' : 'numeric'
     const { slug, title, results } = payload
 
     // Защита от undefined slug - не писать в "undefined" ветку
     if (!slug) {
       console.error('[saveGameResult] slug is undefined or empty')
-      return rejectWithValue('Ошибка: идентификатор игры не определен.')
+      return rejectWithValue(GAMES_ERRORS.slugMissing)
     }
 
     // Получаем текущий массив games
-    const gameRef = ref(database, `results/${type}/${slug}`)
-    const snapshot = await get(gameRef)
-    const currentData = snapshot.val()
+    const gamePath = `results/${type}/${slug}`
+    const currentData = (await readNode(gamePath)) as FirebaseGame | null
 
     // Объединяем существующие игры с новой или создаём новый массив
     const updatedGames = currentData?.games
@@ -137,12 +123,12 @@ export const saveGameResult = createAsyncThunk<
     }
 
     // Записываем обновлённые данные
-    await set(gameRef, gameData)
+    await set(ref(getFirebaseDatabase(), gamePath), gameData)
 
     await dispatch(fetchGames())
   } catch (error) {
     console.error('[saveGameResult] Error:', error)
-    return rejectWithValue('Не удалось сохранить результат игры.')
+    return rejectWithValue(GAMES_ERRORS.saveFailed)
   }
 })
 
@@ -174,11 +160,11 @@ export const gamesSlice = createSlice({
       .addCase(fetchGames.rejected, (state, action) => {
         console.error('[gamesSlice] fetchGames.rejected:', action.payload)
         state.loading = false
-        state.error = action.payload ?? 'Не удалось загрузить игры из Firebase.'
+        state.error = action.payload ?? GAMES_ERRORS.loadFailed
       })
       .addCase(saveGameResult.rejected, (state, action) => {
         console.error('[gamesSlice] saveGameResult.rejected:', action.payload)
-        state.error = action.payload ?? 'Не удалось сохранить результат игры.'
+        state.error = action.payload ?? GAMES_ERRORS.saveFailed
       })
       .addCase(logout.fulfilled, (state) => {
         // После выхода сбрасываем кэш, чтобы при следующем входе снова загрузить актуальные данные

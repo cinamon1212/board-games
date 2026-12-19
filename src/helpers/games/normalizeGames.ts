@@ -1,23 +1,7 @@
-import { Games, GameInfo, GameTitles, PlayerScores } from '@/types'
+import { FirebaseGame, Games, GameInfo, GameTitles } from '@/types'
 
-/**
- * Тип для сырой игры из Firebase (новый формат Record<string, Game>)
- * Ключ — slug, значение — объект игры
- */
-export type FirebaseGame = {
-  title?: string
-  imgPath?: string
-  games?: PlayerScores<number | boolean>
-  isBoolean?: boolean
-  params?: Array<{ key: string; values: string[] }>
-}
-
-/**
- * Проверяет, является ли значение валидным объектом игры
- */
-const isValidGameObject = (value: unknown): value is FirebaseGame => {
-  return typeof value === 'object' && value !== null
-}
+const isFirebaseGame = (value: unknown): value is FirebaseGame =>
+  typeof value === 'object' && value !== null
 
 /**
  * Нормализует данные из Firebase в формат Games
@@ -43,7 +27,7 @@ export const normalizeGames = (
   // Обрабатываем булевы игры (Record<string, FirebaseGame>)
   if (booleanData !== null && typeof booleanData === 'object') {
     for (const [slug, game] of Object.entries(booleanData)) {
-      if (!isValidGameObject(game)) {
+      if (!isFirebaseGame(game)) {
         console.warn('[normalizeGames] Skipping invalid game:', slug, game)
         continue
       }
@@ -68,7 +52,7 @@ export const normalizeGames = (
   // Обрабатываем числовые игры (Record<string, FirebaseGame>)
   if (numericData !== null && typeof numericData === 'object') {
     for (const [slug, game] of Object.entries(numericData)) {
-      if (!isValidGameObject(game)) {
+      if (!isFirebaseGame(game)) {
         console.warn('[normalizeGames] Skipping invalid game:', slug, game)
         continue
       }

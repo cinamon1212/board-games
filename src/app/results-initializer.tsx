@@ -8,6 +8,7 @@ import {
   selectAuthInitialized,
   selectIsAuthenticated,
   fetchGames,
+  fetchPlayers,
 } from '@/store'
 
 let hasRequestedGames = false
@@ -32,12 +33,13 @@ export function ResultsInitializer() {
 
     hasRequestedGames = true
 
-    void dispatch(fetchGames())
-      .unwrap()
-      .catch(() => {
-        // После отклонения (в т.ч. Permission denied) даём возможность повторить запрос
-        hasRequestedGames = false
-      })
+    void Promise.all([
+      dispatch(fetchGames()).unwrap(),
+      dispatch(fetchPlayers()).unwrap(),
+    ]).catch(() => {
+      // После отклонения (в т.ч. Permission denied) даём возможность повторить запрос
+      hasRequestedGames = false
+    })
   }, [authInitialized, dispatch, games.length, isAuthenticated, loading])
 
   return null

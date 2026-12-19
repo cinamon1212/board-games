@@ -1,12 +1,13 @@
 import { configureStore } from '@reduxjs/toolkit'
 import { useDispatch } from 'react-redux'
 
-import { authSlice, gamesSlice } from './slices'
+import { authSlice, gamesSlice, playersSlice } from './slices'
 
 export const store = configureStore({
   reducer: {
     auth: authSlice.reducer,
     games: gamesSlice.reducer,
+    players: playersSlice.reducer,
   },
 })
 

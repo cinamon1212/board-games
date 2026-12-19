@@ -77,3 +77,15 @@ export type GameInfo = {
  * Список всех игр в системе
  */
 export type Games = Array<GameInfo>
+
+/**
+ * Сырая игра из Firebase (results/boolean и results/numeric)
+ * Ключ узла — slug, значение — объект игры
+ */
+export type FirebaseGame = {
+  title?: string
+  imgPath?: string
+  games?: PlayerScores<number | boolean>
+  isBoolean?: boolean
+  params?: GameParams
+}
