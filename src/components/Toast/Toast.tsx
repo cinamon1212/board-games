@@ -8,12 +8,18 @@ import { AlertMessage, AlertTitle, AlertWrapper, CloseButton } from './styles'
 
 const TOAST_AUTO_HIDE_MS = 5000
 
+const TITLE_MAP: Record<string, string> = {
+  danger: 'Ошибка!',
+  success: 'Успешно!',
+  info: 'Внимание!',
+}
+
 export const Toast: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>()
   const message = useSelector((state: RootState) => state.auth.message)
 
   useEffect(() => {
-    if (!message) return
+    if (!message) return undefined
 
     const timeoutId = window.setTimeout(() => {
       dispatch(clearMessage())
@@ -21,12 +27,6 @@ export const Toast: React.FC = () => {
 
     return () => window.clearTimeout(timeoutId)
   }, [message, dispatch])
-
-  const TITLE_MAP: Record<string, string> = {
-    danger: 'Ошибка!',
-    success: 'Успешно!',
-    info: 'Внимание!',
-  }
 
   const title = message ? TITLE_MAP[message.type] || '' : ''
 

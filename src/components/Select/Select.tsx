@@ -8,6 +8,8 @@ export type Option = {
 }
 
 type AppSelectProps = {
+  /** id поля ввода, чтобы <label htmlFor> был связан с селектом */
+  inputId?: string
   value: string
   onChange: (value: string) => void
   options: Option[]
@@ -89,6 +91,7 @@ const customStyles: StylesConfig<Option, false> = {
 }
 
 export const Select = ({
+  inputId,
   value,
   onChange,
   options,
@@ -102,7 +105,8 @@ export const Select = ({
   }
 
   return (
-    <ReactSelect<Option, false>
+    <ReactSelect<Option>
+      inputId={inputId}
       value={selected}
       onChange={handleChange}
       options={options}

@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { GameParams, PlayerScores, SingleGameResult } from '@/types'
 
@@ -17,7 +17,7 @@ type DropdownFilterProps<T extends SingleGameResult> = {
   onFilterChange: (filteredGames: PlayerScores<T>) => void
 }
 
-const DropdownFilterComponent = <T extends SingleGameResult>({
+export const DropdownFilter = <T extends SingleGameResult>({
   games,
   params,
   onFilterChange,
@@ -120,9 +120,3 @@ const DropdownFilterComponent = <T extends SingleGameResult>({
     </>
   )
 }
-
-export const DropdownFilter = memo(DropdownFilterComponent) as <
-  T extends SingleGameResult,
->(
-  props: DropdownFilterProps<T>,
-) => ReturnType<typeof DropdownFilterComponent>

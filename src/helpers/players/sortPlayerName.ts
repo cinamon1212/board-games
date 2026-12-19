@@ -9,6 +9,6 @@ import { PlayerId } from '@/types'
  * @returns Отсортированное имя команды или исходное имя одиночного игрока
  */
 export const sortPlayerName = (playerIds: Array<PlayerId>): Array<PlayerId> =>
-  [...playerIds].sort((firstId, secondId) =>
+  playerIds.toSorted((firstId, secondId) =>
     firstId < secondId ? -1 : firstId > secondId ? 1 : 0,
   )

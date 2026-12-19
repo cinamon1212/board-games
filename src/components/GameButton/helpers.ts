@@ -12,7 +12,7 @@ const isScoreValid = (score: string | undefined) =>
  */
 export const isResultValid = (
   rows: Row[],
-  winner: PlayerId | '',
+  winner: PlayerId,
   isBoolean: boolean | undefined,
 ): boolean => {
   if (!rows.length || rows.some(({ player }) => !player)) return false
@@ -29,7 +29,7 @@ export const buildNumericResults = (rows: Row[]): NumericResultValue =>
 /** Строки валидной формы → булевый результат (победитель/проигравшие) */
 export const buildBooleanResults = (
   rows: Row[],
-  winner: PlayerId | '',
+  winner: PlayerId,
 ): BooleanResultValue =>
   Object.fromEntries(rows.map(({ player }) => [player, player === winner]))
 

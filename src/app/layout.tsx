@@ -1,23 +1,13 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono, Open_Sans } from 'next/font/google'
+import { Open_Sans } from 'next/font/google'
 
 import { Providers } from './providers'
 import { StyledComponentsRegistry } from './styled-components-registry'
 import './globals.css'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-})
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-})
-
 const openSans = Open_Sans({
   variable: '--font-open-sans',
-  subsets: ['latin'],
+  subsets: ['latin', 'cyrillic'],
   weight: ['300', '400', '500', '600', '700', '800'],
   style: ['normal', 'italic'],
 })
@@ -33,13 +23,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang='en'>
+    <html lang='ru'>
       <head>
         <link rel='icon' href='/favicon.ico' />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${openSans.variable}`}
-      >
+      <body className={openSans.variable}>
         <StyledComponentsRegistry>
           <Providers>{children}</Providers>
         </StyledComponentsRegistry>

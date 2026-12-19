@@ -24,6 +24,17 @@ export const LINE_OPTIONS: ChartOptions<'line'> = {
   },
 }
 
+/** Оформление линий графика числовых игр */
+export const LINE_STYLE = {
+  tension: 0.3,
+  pointRadius: 4,
+  pointHoverRadius: 6,
+  borderWidth: 3,
+  highlightedBorderWidth: 5,
+  /** Цвет остальных линий, пока одна выделена кликом */
+  dimmedColor: 'rgba(105, 105, 105, 0.25)',
+} as const
+
 export const BAR_OPTIONS: ChartOptions<'bar'> = {
   responsive: true,
   maintainAspectRatio: false,

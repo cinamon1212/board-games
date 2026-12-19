@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
 import { useSelector } from 'react-redux'
 
 import {
@@ -17,13 +17,17 @@ import {
 
 import { usePathname } from 'next/navigation'
 
-import { getGameByPath } from '@/helpers'
-import { selectGames, selectPlayersById, selectPlayersLoading } from '@/store'
+import { getGameByPath, isBooleanScore, isNumericScore } from '@/helpers'
+import {
+  selectGames,
+  selectGamesLoading,
+  selectPlayersById,
+  selectPlayersLoading,
+} from '@/store'
+import { AuthGuard, HomeLink, Loader } from '@/components'
 
-import { PlayerScores } from '@/types'
 import { NumGamePage } from './NumGamePage'
 import { BoolGamePage } from './BoolGamePage'
-import { AuthGuard } from '../../components'
 
 ChartJS.register(
   CategoryScale,
@@ -36,63 +40,57 @@ ChartJS.register(
   BarElement,
 )
 
-const GamePage = () => {
+const GameContent = () => {
   const path = usePathname()
 
-  // Получаем все игры из Redux - стабильный мемоизированный селектор
   const allGames = useSelector(selectGames)
+  const gamesLoading = useSelector(selectGamesLoading)
   const playersById = useSelector(selectPlayersById)
   const playersLoading = useSelector(selectPlayersLoading)
 
-  // Находим игру по пути с использованием useMemo для стабильности
-  const game = useMemo(() => {
-    return getGameByPath(path, allGames)
-  }, [allGames, path])
+  const game = useMemo(() => getGameByPath(path, allGames), [allGames, path])
 
-  if (!game) {
-    return <div>Игра не найдена</div>
-  }
+  // Партии чужого формата (битые записи в базе) отбрасываем, а не падаем на них
+  const boolGames = useMemo(
+    () => game?.games.filter(isBooleanScore) ?? [],
+    [game],
+  )
+  const numGames = useMemo(
+    () => game?.games.filter(isNumericScore) ?? [],
+    [game],
+  )
 
   // Без профилей вместо имён и цветов в статистике были бы id
-  if (playersLoading) {
-    return <div>Загрузка игроков...</div>
-  }
+  if (gamesLoading || playersLoading) return <Loader label='Загрузка игры' />
 
-  const { title, slug, games, isBoolean, params } = game
+  if (!game) return <div>Игра не найдена</div>
 
-  // Проверяем что games - это массив
-  if (!Array.isArray(games)) {
-    console.error('[GamePage] games is not an array:', games)
-    return <div>Ошибка: неверный формат данных игры</div>
-  }
+  // Фильтр по параметрам партий (DropdownFilter) скрыт по решению автора: показываем все партии
+  const { title, slug, isBoolean } = game
 
-  if (isBoolean) {
-    const boolGames = games as PlayerScores<boolean>
-    return (
-      <AuthGuard>
-        <BoolGamePage
-          boolGames={boolGames}
-          title={title}
-          slug={slug}
-          params={params}
-          playersById={playersById}
-        />
-      </AuthGuard>
-    )
-  } else {
-    const numGames = games as PlayerScores<number>
-    return (
-      <AuthGuard>
-        <NumGamePage
-          title={title}
-          slug={slug}
-          numGames={numGames}
-          params={params}
-          playersById={playersById}
-        />
-      </AuthGuard>
-    )
-  }
+  return isBoolean ? (
+    <BoolGamePage
+      boolGames={boolGames}
+      title={title}
+      slug={slug}
+      playersById={playersById}
+    />
+  ) : (
+    <NumGamePage
+      title={title}
+      slug={slug}
+      numGames={numGames}
+      playersById={playersById}
+    />
+  )
 }
+
+// AuthGuard снаружи: иначе неавторизованный пользователь видел «Игра не найдена» вместо входа
+const GamePage = () => (
+  <AuthGuard>
+    <HomeLink />
+    <GameContent />
+  </AuthGuard>
+)
 
 export default GamePage

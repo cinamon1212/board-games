@@ -1,5 +1,3 @@
-import React from 'react'
-
 import { GameStatisticsWrapper } from './styles'
 
 import { ScoreStats, ScoreStatsKeys } from '@/types'
@@ -8,31 +6,23 @@ import GameStatisticsValue from './GameStatisticsValue'
 
 type GameStatisticProps = {
   scoreStats: ScoreStats
-  gamesCount: number
 }
 
-export const GameStatistic = ({
-  scoreStats,
-  gamesCount,
-}: GameStatisticProps) => {
-  const valuesArr: Array<ScoreStatsKeys> = ['max', 'min', 'avg', 'count']
+// Счётчик партий ('count') сейчас не выводится — как и до рефакторинга
+const SHOWN_STATS: Array<Exclude<ScoreStatsKeys, 'count'>> = [
+  'max',
+  'min',
+  'avg',
+]
 
-  const countValue = {
-    color: 'white',
-    score: gamesCount,
-  }
+export const GameStatistic = ({ scoreStats }: GameStatisticProps) => (
+  <GameStatisticsWrapper>
+    {SHOWN_STATS.map((key) => {
+      const value = scoreStats[key]
 
-  return (
-    <GameStatisticsWrapper>
-      {valuesArr.map((val) => {
-        const value = val === 'count' ? countValue : scoreStats[val]
-
-        if (value && val !== 'count') {
-          return (
-            <GameStatisticsValue value={value} valueTitle={val} key={val} />
-          )
-        }
-      })}
-    </GameStatisticsWrapper>
-  )
-}
+      return value ? (
+        <GameStatisticsValue value={value} valueTitle={key} key={key} />
+      ) : null
+    })}
+  </GameStatisticsWrapper>
+)

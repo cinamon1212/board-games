@@ -17,14 +17,12 @@ export const useGameResultForm = (
   const isNumeric = !isBoolean
 
   const [rows, setRows] = useState<Row[]>(() => [createRow(isNumeric)])
-  const [selectedWinner, setWinner] = useState<PlayerId | ''>('')
+  const [selectedWinner, setWinner] = useState<PlayerId>('')
 
   const selectedPlayers = useMemo(() => getSelectedPlayers(rows), [rows])
 
   // Победитель, которого убрали или заменили в строке, перестаёт считаться выбранным
-  const winner = selectedPlayers.includes(selectedWinner as PlayerId)
-    ? selectedWinner
-    : ''
+  const winner = selectedPlayers.includes(selectedWinner) ? selectedWinner : ''
 
   const isValid = isResultValid(rows, winner, isBoolean)
 
@@ -34,31 +32,27 @@ export const useGameResultForm = (
   )
 
   const removeRow = useCallback(
-    (index: number) =>
+    (rowId: string) =>
       setRows((prev) =>
         prev.length === 1
           ? [createRow(isNumeric)]
-          : prev.filter((_, rowIndex) => rowIndex !== index),
+          : prev.filter(({ id }) => id !== rowId),
       ),
     [isNumeric],
   )
 
   const updatePlayer = useCallback(
-    (index: number, player: PlayerId | '') =>
+    (rowId: string, player: PlayerId) =>
       setRows((prev) =>
-        prev.map((row, rowIndex) =>
-          rowIndex === index ? { ...row, player } : row,
-        ),
+        prev.map((row) => (row.id === rowId ? { ...row, player } : row)),
       ),
     [],
   )
 
   const updateScore = useCallback(
-    (index: number, score: string) =>
+    (rowId: string, score: string) =>
       setRows((prev) =>
-        prev.map((row, rowIndex) =>
-          rowIndex === index ? { ...row, score } : row,
-        ),
+        prev.map((row) => (row.id === rowId ? { ...row, score } : row)),
       ),
     [],
   )

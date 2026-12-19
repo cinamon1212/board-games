@@ -29,14 +29,26 @@ export const AuthForm: React.FC<AuthFormProps> = ({
       <FormTitle>{title}</FormTitle>
 
       <FormControl $invalid={!!errors.email}>
-        <label>Email</label>
-        <Input type='email' placeholder='Email' {...register('email')} />
+        <label htmlFor={`${mode}-email`}>Email</label>
+        <Input
+          id={`${mode}-email`}
+          type='email'
+          autoComplete='email'
+          placeholder='Email'
+          {...register('email')}
+        />
         {errors.email && <small>{errors.email.message}</small>}
       </FormControl>
 
       <FormControl $invalid={!!errors.password}>
-        <label>Пароль</label>
-        <Input type='password' placeholder='Пароль' {...register('password')} />
+        <label htmlFor={`${mode}-password`}>Пароль</label>
+        <Input
+          id={`${mode}-password`}
+          type='password'
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          placeholder='Пароль'
+          {...register('password')}
+        />
         {errors.password && <small>{errors.password.message}</small>}
       </FormControl>
 

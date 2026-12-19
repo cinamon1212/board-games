@@ -1,4 +1,6 @@
-import styled, { CSSProperties } from 'styled-components'
+import { css, styled, CSSProperties } from 'styled-components'
+
+import { COLORS } from '@/constants'
 
 export type RadialBackgroundProps = {
   $top?: CSSProperties['top']
@@ -76,6 +78,36 @@ export const ButtonPrimary = styled.button`
     transform: none;
   }
 `
+
+/** Второстепенная кнопка: общий вид для <button> и ссылки */
+export const secondaryButtonStyles = css`
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-open-sans), sans-serif;
+  border: 1px solid ${COLORS.border};
+  border-radius: 14px;
+  padding: 10px 18px;
+  background: ${COLORS.surface};
+  color: ${COLORS.text};
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 200ms ease,
+    border-color 200ms ease;
+
+  &:hover,
+  &:focus-visible {
+    background: ${COLORS.surfaceHover};
+    border-color: ${COLORS.accent};
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`
+
 export const LinkWrapper = styled.div`
   margin-top: 0.5rem;
   text-align: center;

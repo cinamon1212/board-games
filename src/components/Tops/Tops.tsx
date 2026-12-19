@@ -15,13 +15,13 @@ export const Tops = ({ tableDataArr }: TableProps) => {
   const topThree = tableDataArr.slice(0, 3)
   return (
     <TopThreeContainer>
-      {topThree.map(({ color, name, avg, winRate }, index) => {
+      {topThree.map(({ id, color, name, avg, winRate }, index) => {
         const position = index + 1
 
         const { color: colorOrGradient } = getColorOrGradient(color)
 
         return (
-          <PlayerPosition key={index} $position={position}>
+          <PlayerPosition key={id ?? name} $position={position}>
             <CrownIcon position={position} />
             <AvatarBorder $background={colorOrGradient} $position={position}>
               <AvatarContainer $background={colorOrGradient} />

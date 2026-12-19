@@ -1,5 +1,5 @@
 import { BREAK_POINTS, CROWN_ICON_COLORS } from '@/constants'
-import styled from 'styled-components'
+import { styled } from 'styled-components'
 
 export const TopThreeContainer = styled.div`
   display: flex;

@@ -9,11 +9,13 @@ import {
   HomeCarousel,
   Header,
   AuthGuard,
+  Loader,
+  LogoutButton,
 } from '@/components'
 
 import { RadialBackground } from './styles'
 import { selectGames, selectGamesLoading } from '@/store'
-import { sortGamesByCount, filterGamesByRegExp } from '@/helpers'
+import { sortGamesByCount, filterGamesByTitle } from '@/helpers'
 import { useDebounce } from '@/hooks'
 import { Games } from '@/types'
 
@@ -40,7 +42,7 @@ const Home = () => {
     if (!Array.isArray(sortedGames)) {
       return []
     }
-    return filterGamesByRegExp(sortedGames, debouncedValue)
+    return filterGamesByTitle(sortedGames, debouncedValue)
   }, [sortedGames, debouncedValue])
 
   // Карусель всегда по полному списку (поиск не влияет на неё)
@@ -53,9 +55,7 @@ const Home = () => {
     return (
       <AuthGuard>
         <RadialBackground $top={'-50px'} $left={'-30%'} />
-        <div style={{ textAlign: 'center', padding: '50px' }}>
-          Загрузка игр...
-        </div>
+        <Loader label='Загрузка игр' />
         <RadialBackground $bottom={'-50px'} $right={'-30%'} />
       </AuthGuard>
     )
@@ -64,6 +64,8 @@ const Home = () => {
   return (
     <AuthGuard>
       <RadialBackground $top={'-50px'} $left={'-30%'} />
+
+      <LogoutButton />
 
       <HomeCarousel games={carouselGames} />
 

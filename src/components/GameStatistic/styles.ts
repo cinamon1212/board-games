@@ -1,5 +1,5 @@
 import { BREAK_POINTS } from '@/constants'
-import styled from 'styled-components'
+import { styled } from 'styled-components'
 
 export const GameStatisticsWrapper = styled.div`
   display: flex;

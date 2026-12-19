@@ -1,5 +1,6 @@
 import { PersonsMap, PersonsMapGames } from '@/types'
 import { SingleGameResult } from '@/types'
+import { isNumber } from '../games/scoreGuards'
 import { getArithmeticMean } from '../statistics/getArithmeticMean'
 
 /**
@@ -22,7 +23,9 @@ export const getPersonsMap = <T extends SingleGameResult>(
     if (map[name]) {
       const { scores, winCount, ...fields } = map[name]
       const isBoolean = typeof scores[0] === 'boolean'
-      const numScores = scores as Array<number>
+      const numScores = scores.flatMap((score) =>
+        isNumber(score) ? [score] : [],
+      )
 
       personsMap[name] = {
         scores,

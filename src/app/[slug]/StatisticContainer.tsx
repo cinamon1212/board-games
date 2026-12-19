@@ -6,16 +6,13 @@ import { StatisticContainerProps } from './types'
 export const StatisticContainer = ({
   title,
   scoreStats,
-  games,
   tableDataArr,
 }: StatisticContainerProps) => {
   return (
     <StatisticWrapper>
       <TitleWrapper>
         <GameTitle>{title}</GameTitle>
-        {scoreStats && (
-          <GameStatistic scoreStats={scoreStats} gamesCount={games.length} />
-        )}
+        {scoreStats && <GameStatistic scoreStats={scoreStats} />}
       </TitleWrapper>
       <Tops tableDataArr={tableDataArr} />
     </StatisticWrapper>

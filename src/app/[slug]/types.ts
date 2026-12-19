@@ -1,32 +1,21 @@
-import {
-  GameParams,
-  GameTitles,
-  PlayerScores,
-  PlayersById,
-  ScoreStats,
-  SingleGameResult,
-  TableDataArr,
-} from '@/types'
+import { PlayerScores, PlayersById, ScoreStats, TableDataArr } from '@/types'
 
 export type NumGamePageProps = {
   numGames: PlayerScores<number>
-  title: GameTitles
+  title: string
   slug: string
-  params?: GameParams
   playersById: PlayersById
 }
 
 export type BoolGamePageProps = {
   boolGames: PlayerScores<boolean>
-  title: GameTitles
+  title: string
   slug: string
-  params?: GameParams
   playersById: PlayersById
 }
 
 export type StatisticContainerProps = {
   title: string
-  games: PlayerScores<SingleGameResult>
   tableDataArr: TableDataArr
   scoreStats?: ScoreStats
 }

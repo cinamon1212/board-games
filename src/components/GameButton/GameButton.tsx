@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { useSelector } from 'react-redux'
 
 import { useAdmin } from '@/hooks'
-import { BooleanResultValue, GameTitles, NumericResultValue } from '@/types'
+import { BooleanResultValue, NumericResultValue } from '@/types'
 import {
   useAppDispatch,
   setMessage,
@@ -37,7 +37,7 @@ import {
 import { useGameResultForm } from './useGameResultForm'
 
 type GameButtonProps = {
-  title: GameTitles
+  title: string
   slug: string
   isBoolean?: boolean
 }
@@ -67,7 +67,7 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
 
   // Блокируем скролл и закрываем по Esc, пока модалка открыта
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen) return undefined
 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -100,7 +100,6 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
 
       await dispatch(
         saveGameResult({
-          title,
           slug,
           isBoolean: !!isBoolean,
           results,
@@ -168,11 +167,9 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
 
               <FormContent onSubmit={handleSubmit}>
                 <FieldGroup>
-                  {rows.map((row, index) => (
+                  {rows.map((row) => (
                     <PlayerFormRow
-                      // Строки без id: состояние полей целиком в rows, поэтому ключ по индексу безопасен
-                      key={index}
-                      index={index}
+                      key={row.id}
                       row={row}
                       title={title}
                       isBoolean={isBoolean}

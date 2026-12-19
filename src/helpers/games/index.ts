@@ -1,4 +1,5 @@
-export { filterGamesByRegExp } from './filterGamesByRegExp'
+export { filterGamesByTitle } from './filterGamesByTitle'
 export { getGameByPath } from './getGameByPath'
-export { normalizeGames } from './normalizeGames'
+export { isFirebaseGame, normalizeGames } from './normalizeGames'
 export { sortGamesByCount } from './sortGames'
+export { isBooleanScore, isNumber, isNumericScore } from './scoreGuards'

@@ -2,6 +2,9 @@ export const PASSWORD_MIN_LENGTH = 6 as const
 
 export const AUTH_ATTEMPTS_LIMIT = 3 as const
 
+/** Через сколько мс снова разрешить вход после превышения лимита попыток */
+export const AUTH_ATTEMPTS_RESET_MS = 3000 as const
+
 /** Коды ответа API (Firebase и прочие) → сообщения для пользователя */
 export const AUTH_ERROR_CODES = {
   invalidLoginCredentials: 'Неверный логин или пароль.',
@@ -32,6 +35,7 @@ export const AUTH_REQUEST_ERRORS = {
   registrationFailed: 'Ошибка регистрации',
   networkError: 'Ошибка сети',
   loginFailed: 'Ошибка входа',
+  logoutFailed: 'Не удалось полностью выйти из аккаунта. Попробуйте ещё раз.',
   unknown: 'Неизвестная ошибка',
 } as const
 

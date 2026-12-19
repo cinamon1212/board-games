@@ -1,5 +1,5 @@
 import { BREAK_POINTS } from '@/constants'
-import styled, { CSSProperties } from 'styled-components'
+import { styled, CSSProperties } from 'styled-components'
 
 export const TableRow = styled.tr<{
   $hoverBgColor?: CSSProperties['backgroundColor']

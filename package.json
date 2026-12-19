@@ -10,19 +10,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "oxlint --type-aware --deny-warnings && bun scripts/checkNoLintDisable.ts",
+    "lint:fix": "oxlint --type-aware --fix",
     "format": "prettier --write .",
-    "type-check": "tsc --noEmit",
+    "format:check": "prettier --check .",
+    "type-check": "tsc -p . --noEmit",
+    "check": "bun run lint && bun run type-check && bun run format:check",
     "set-admin": "bun scripts/setAdmin.ts",
     "prepare": "husky"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@reduxjs/toolkit": "^2.11.2",
-    "bun": "^1.2.10",
     "chart.js": "^4.4.8",
     "firebase": "^12.8.0",
-    "firebase-admin": "^13.8.0",
     "next": "^15.5.15",
     "react": "^19.1.0",
     "react-chartjs-2": "^5.3.0",
@@ -35,18 +36,15 @@
     "yup": "^1.7.1"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.0",
-    "@eslint/js": "^9.22.0",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^9.22.0",
-    "eslint-config-next": "^15.2.2",
-    "eslint-plugin-prettier": "^5.2.3",
+    "firebase-admin": "^13.8.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.6",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.5.3",
-    "typescript": "^5",
-    "typescript-eslint": "^8.26.1"
+    "typescript": "^5"
   }
 }

@@ -1,65 +1,77 @@
-import { ChartDatasets, DataSet } from '@/types'
-import { ChartJSOrUndefined } from 'node_modules/react-chartjs-2/dist/types'
+import type { ChartData, ChartDataset, ScriptableContext } from 'chart.js'
+import { useMemo } from 'react'
 
-import { RefObject, useEffect, useState } from 'react'
+import { LINE_STYLE } from '@/constants'
+import { ChartDatasets } from '@/types'
 
+/**
+ * Цвет линии: один цвет как есть, у команды — горизонтальный градиент.
+ * Scriptable-опция Chart.js: считается при отрисовке, когда уже известна chartArea.
+ */
+const getLineColor =
+  (colors: Array<string>) => (context: ScriptableContext<'line'>) => {
+    const { ctx, chartArea } = context.chart
+
+    if (colors.length === 1 || !chartArea) return colors[0]
+
+    const gradient = ctx.createLinearGradient(
+      chartArea.left,
+      0,
+      chartArea.right,
+      0,
+    )
+
+    colors.forEach((color, index) => {
+      gradient.addColorStop(index / (colors.length - 1), color)
+    })
+
+    return gradient
+  }
+
+/** id — ключ линии для react-chartjs-2 (datasetIdKey='id'): имена игроков могут совпадать */
+type LineDataset = ChartDataset<'line'> & { id: string }
+
+/**
+ * Данные для <Line>: цвета игроков, градиент команд и затемнение всех линий,
+ * кроме выделенной (highlightedId).
+ */
 export const useChartData = (
-  chartRef: RefObject<ChartJSOrUndefined<'line'> | null>,
   gamesForChart: ChartDatasets,
-) => {
-  const [chartData, setChartData] = useState<ChartDatasets>(gamesForChart)
+  highlightedId: string | null,
+): ChartData<'line'> =>
+  useMemo(() => {
+    const datasets = gamesForChart.datasets.map(
+      ({ id, label, data, color }): LineDataset => {
+        const isDimmed = highlightedId !== null && highlightedId !== id
+        const isHighlighted = highlightedId === id
+        // Цвет всегда функция: при смене функция ↔ строка Chart.js оставлял точкам старый кешированный цвет
+        const lineColor = getLineColor(
+          isDimmed
+            ? [LINE_STYLE.dimmedColor]
+            : color.split(',').map((part) => part.trim()),
+        )
 
-  useEffect(() => {
-    const chart = chartRef?.current
-    if (!chart || !chart.ctx) return
-
-    const checkAndSet = () => {
-      const { ctx, chartArea } = chart
-
-      if (!chartArea || !ctx) {
-        requestAnimationFrame(checkAndSet)
-        return
-      }
-
-      const datasets = gamesForChart.datasets.map(({ borderColor, ...set }) => {
-        const dataset: DataSet = { ...set, borderColor }
-
-        const setDatasetProps = (value: string | CanvasGradient) => {
-          dataset.borderColor = value
-          dataset.backgroundColor = value
-          dataset.pointBackgroundColor = value
-          dataset.pointBorderColor = value
+        return {
+          id,
+          label,
+          data,
+          fill: false,
+          tension: LINE_STYLE.tension,
+          borderWidth: isHighlighted
+            ? LINE_STYLE.highlightedBorderWidth
+            : LINE_STYLE.borderWidth,
+          // У затемнённых линий точки скрыты: выделяется только выбранная линия
+          borderColor: lineColor,
+          backgroundColor: lineColor,
+          pointBackgroundColor: lineColor,
+          pointBorderColor: lineColor,
+          pointRadius: isDimmed ? 0 : LINE_STYLE.pointRadius,
+          pointHoverRadius: isDimmed ? 0 : LINE_STYLE.pointHoverRadius,
+          // Выделенная линия рисуется поверх остальных
+          order: isHighlighted ? 0 : 1,
         }
+      },
+    )
 
-        if (typeof borderColor === 'string') {
-          const colors = borderColor.split(', ')
-
-          if (colors.length === 1) {
-            setDatasetProps(colors[0])
-          } else {
-            const gradient = ctx.createLinearGradient(
-              chartArea.left,
-              0,
-              chartArea.right,
-              0,
-            )
-
-            colors.forEach((color, idx) => {
-              gradient.addColorStop(idx / (colors.length - 1), color)
-            })
-
-            setDatasetProps(gradient)
-          }
-        }
-
-        return dataset
-      })
-
-      setChartData({ labels: gamesForChart.labels, datasets })
-    }
-
-    requestAnimationFrame(checkAndSet)
-  }, [gamesForChart, chartRef])
-
-  return chartData
-}
+    return { labels: gamesForChart.labels, datasets }
+  }, [gamesForChart, highlightedId])

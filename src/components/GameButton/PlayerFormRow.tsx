@@ -10,7 +10,6 @@ import { Field, FieldLabel, PlayerRow, RemovePlayerButton } from './styles'
 import { PlayerFormRowProps } from './types'
 
 export const PlayerFormRow = ({
-  index,
   row,
   title,
   isBoolean,
@@ -33,11 +32,12 @@ export const PlayerFormRow = ({
   return (
     <PlayerRow>
       <Field>
-        <FieldLabel htmlFor={`player-${index}`}>Игрок</FieldLabel>
+        <FieldLabel htmlFor={`player-${row.id}`}>Игрок</FieldLabel>
 
         <Select
+          inputId={`player-${row.id}`}
           value={row.player}
-          onChange={(value) => onUpdatePlayer(index, value)}
+          onChange={(value) => onUpdatePlayer(row.id, value)}
           isDisabled={isSubmitting}
           options={options}
         />
@@ -56,15 +56,15 @@ export const PlayerFormRow = ({
         </Field>
       ) : (
         <Field>
-          <FieldLabel htmlFor={`score-${index}`}>Результат</FieldLabel>
+          <FieldLabel htmlFor={`score-${row.id}`}>Результат</FieldLabel>
 
           <NumericInput
-            id={`score-${index}`}
+            id={`score-${row.id}`}
             type='number'
             inputMode='numeric'
             placeholder='0'
             value={row.score ?? ''}
-            onChange={(e) => onUpdateScore(index, e.target.value)}
+            onChange={(e) => onUpdateScore(row.id, e.target.value)}
             disabled={isSubmitting}
           />
         </Field>
@@ -72,7 +72,7 @@ export const PlayerFormRow = ({
 
       <RemovePlayerButton
         type='button'
-        onClick={() => onRemove(index)}
+        onClick={() => onRemove(row.id)}
         disabled={isSubmitting}
       >
         Удалить

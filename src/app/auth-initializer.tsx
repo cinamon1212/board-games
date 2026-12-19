@@ -8,7 +8,7 @@ export function AuthInitializer() {
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    dispatch(initAuth())
+    void dispatch(initAuth())
   }, [dispatch])
 
   return null

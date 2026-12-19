@@ -4,17 +4,20 @@ import {
   createSlice,
   PayloadAction,
 } from '@reduxjs/toolkit'
-import { ref, set } from 'firebase/database'
+import { ref, runTransaction } from 'firebase/database'
 
-import { FIREBASE_ERRORS, GAMES_ERRORS } from '@/constants'
+import { DB_PATHS, FIREBASE_ERRORS, GAMES_ERRORS } from '@/constants'
 import {
   ensureFirebaseAuthReady,
   getFirebaseAuth,
   getFirebaseDatabase,
+  isFirebaseGame,
   normalizeGames,
   readNode,
+  toArray,
+  writeCachedNode,
 } from '@/helpers'
-import { FirebaseGame, Games, GameInfo, GameTitles } from '@/types'
+import { Games, GameInfo } from '@/types'
 import type { RootState } from '@/store'
 
 import { logout } from './authSlice'
@@ -32,7 +35,6 @@ export type GamesState = {
  * Тип для сохранения результата игры
  */
 export type SaveGameResultPayload = {
-  title: GameTitles
   slug: string
   isBoolean: boolean
   results: Record<string, number | boolean>
@@ -62,14 +64,19 @@ export const fetchGames = createAsyncThunk<
   try {
     await ensureFirebaseAuthReady()
 
-    if (!getFirebaseAuth().currentUser) {
+    const { currentUser } = getFirebaseAuth()
+
+    if (!currentUser) {
       return rejectWithValue(FIREBASE_ERRORS.sessionNotRestored)
     }
 
     const [booleanData, numericData] = await Promise.all([
-      readNode('results/boolean'),
-      readNode('results/numeric'),
+      readNode(DB_PATHS.booleanResults),
+      readNode(DB_PATHS.numericResults),
     ])
+
+    writeCachedNode(currentUser.uid, DB_PATHS.booleanResults, booleanData)
+    writeCachedNode(currentUser.uid, DB_PATHS.numericResults, numericData)
 
     return normalizeGames(booleanData, numericData)
   } catch (error) {
@@ -96,7 +103,7 @@ export const saveGameResult = createAsyncThunk<
     }
 
     const type = payload.isBoolean ? 'boolean' : 'numeric'
-    const { slug, title, results } = payload
+    const { slug, results } = payload
 
     // Защита от undefined slug - не писать в "undefined" ветку
     if (!slug) {
@@ -104,28 +111,21 @@ export const saveGameResult = createAsyncThunk<
       return rejectWithValue(GAMES_ERRORS.slugMissing)
     }
 
-    // Получаем текущий массив games
     const gamePath = `results/${type}/${slug}`
-    const currentData = (await readNode(gamePath)) as FirebaseGame | null
 
-    // Объединяем существующие игры с новой или создаём новый массив
-    const updatedGames = currentData?.games
-      ? [...currentData.games, results]
-      : [results]
-
-    // Формируем полные данные игры
-    const gameData = {
-      title,
-      games: updatedGames,
-      isBoolean: payload.isBoolean,
-      ...(currentData?.imgPath ? { imgPath: currentData.imgPath } : {}),
-      ...(currentData?.params ? { params: currentData.params } : {}),
+    // Партию добавляем только в существующую игру, иначе создали бы узел без title
+    if (!isFirebaseGame(await readNode(gamePath))) {
+      return rejectWithValue(GAMES_ERRORS.gameNotFound)
     }
 
-    // Записываем обновлённые данные
-    await set(ref(getFirebaseDatabase(), gamePath), gameData)
+    // Транзакция: параллельное сохранение двух партий не затрёт одну из них
+    await runTransaction(
+      ref(getFirebaseDatabase(), `${gamePath}/games`),
+      (current: unknown) => [...toArray(current), results],
+    )
 
     await dispatch(fetchGames())
+    return undefined
   } catch (error) {
     console.error('[saveGameResult] Error:', error)
     return rejectWithValue(GAMES_ERRORS.saveFailed)
@@ -181,8 +181,9 @@ export const { clearGamesError, setGames } = gamesSlice.actions
 // Простой селектор для получения всех игр
 export const selectGames = (state: RootState) => state.games.games
 
-// Селектор для получения состояния загрузки
-export const selectGamesLoading = (state: RootState) => state.games.loading
+// Лоадер нужен, только пока показать нечего: фоновое обновление список не скрывает
+export const selectGamesLoading = (state: RootState) =>
+  state.games.loading && state.games.games.length === 0
 
 // Селектор для получения ошибки
 export const selectGamesError = (state: RootState) => state.games.error

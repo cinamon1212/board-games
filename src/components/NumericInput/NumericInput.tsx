@@ -1,6 +1,6 @@
 'use client'
 
-import styled from 'styled-components'
+import { styled } from 'styled-components'
 import { InputHTMLAttributes } from 'react'
 
 type NumericInputProps = InputHTMLAttributes<HTMLInputElement>
