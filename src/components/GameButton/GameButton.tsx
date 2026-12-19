@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useEffect, useMemo, useState } from 'react'
+import { FormEvent, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSelector } from 'react-redux'
 
@@ -13,6 +13,7 @@ import {
   selectPlayersById,
 } from '@/store'
 import { ButtonPrimary } from '@/app/styles'
+import { GAME_RESULT_MESSAGES } from '@/constants'
 
 import {
   buildBooleanResults,
@@ -20,7 +21,6 @@ import {
   getErrorMessage,
 } from './helpers'
 import { PlayerFormRow } from './PlayerFormRow'
-import { getSelectedPlayers } from './row'
 import {
   AddPlayerButton,
   ButtonDescription,
@@ -50,14 +50,20 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
   const [isOpen, setIsOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const form = useGameResultForm(isBoolean)
+  const {
+    rows,
+    winner,
+    selectedPlayers,
+    isValid,
+    addRow,
+    removeRow,
+    updatePlayer,
+    updateScore,
+    setWinner,
+    resetForm,
+  } = useGameResultForm(isBoolean)
 
-  // Стабильная ссылка между rerender'ами одной и той же конфигурации строк —
-  // иначе useMemo внутри PlayerFormRow пересчитывал бы options на каждый ввод символа.
-  const selectedPlayers = useMemo(
-    () => getSelectedPlayers(form.rows),
-    [form.rows],
-  )
+  const hasFreePlayers = rows.length < Object.keys(playersById).length
 
   // Блокируем скролл и закрываем по Esc, пока модалка открыта
   useEffect(() => {
@@ -84,13 +90,13 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    if (!user) return
+    if (!user || !isValid) return
 
     setIsSubmitting(true)
     try {
       const results: NumericResultValue | BooleanResultValue = isBoolean
-        ? buildBooleanResults(form.rows, form.winner)
-        : buildNumericResults(form.rows, playersById)
+        ? buildBooleanResults(rows, winner)
+        : buildNumericResults(rows)
 
       await dispatch(
         saveGameResult({
@@ -104,11 +110,11 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
       dispatch(
         setMessage({
           type: 'success',
-          value: 'Результат игры успешно отправлен.',
+          value: GAME_RESULT_MESSAGES.saved,
         }),
       )
 
-      form.resetForm()
+      resetForm()
       setIsOpen(false)
     } catch (error) {
       dispatch(
@@ -162,40 +168,46 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
 
               <FormContent onSubmit={handleSubmit}>
                 <FieldGroup>
-                  {form.rows.map((row) => (
+                  {rows.map((row, index) => (
                     <PlayerFormRow
-                      key={row.id}
+                      // Строки без id: состояние полей целиком в rows, поэтому ключ по индексу безопасен
+                      key={index}
+                      index={index}
                       row={row}
                       title={title}
                       isBoolean={isBoolean}
                       isSubmitting={isSubmitting}
-                      winner={form.winner}
+                      winner={winner}
                       playersById={playersById}
                       selectedPlayers={selectedPlayers}
-                      onUpdatePlayer={form.updatePlayer}
-                      onUpdateScore={form.updateScore}
-                      onRemove={form.removeRow}
-                      onSetWinner={form.setWinner}
+                      onUpdatePlayer={updatePlayer}
+                      onUpdateScore={updateScore}
+                      onRemove={removeRow}
+                      onSetWinner={setWinner}
                     />
                   ))}
 
                   <AddPlayerButton
                     type='button'
-                    onClick={form.addRow}
-                    disabled={isSubmitting}
+                    onClick={addRow}
+                    disabled={isSubmitting || !hasFreePlayers}
                   >
                     Добавить игрока
                   </AddPlayerButton>
 
                   <ButtonDescription>
-                    Игроки берутся из узла players, повторения отключены.
+                    Список игроков общий для всех игр, одного игрока нельзя
+                    добавить дважды.
                     {isBoolean &&
                       ' Выберите одного победителя из добавленных игроков.'}
                   </ButtonDescription>
                 </FieldGroup>
 
                 <FormActions>
-                  <ButtonPrimary type='submit' disabled={isSubmitting}>
+                  <ButtonPrimary
+                    type='submit'
+                    disabled={isSubmitting || !isValid}
+                  >
                     {isSubmitting ? 'Сохраняем...' : 'Добавить результат'}
                   </ButtonPrimary>
                 </FormActions>

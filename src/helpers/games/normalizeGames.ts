@@ -1,70 +1,7 @@
-import {
-  Games,
-  GameInfo,
-  GameTitles,
-  PlayerProfile,
-  PlayerScores,
-  PlayersById,
-} from '@/types'
-
-/**
- * Тип для сырой игры из Firebase (новый формат Record<string, Game>)
- * Ключ — slug, значение — объект игры
- */
-export type FirebaseGame = {
-  title?: string
-  imgPath?: string
-  games?: PlayerScores<number | boolean>
-  isBoolean?: boolean
-  params?: Array<{ key: string; values: string[] }>
-}
-
-/**
- * Сырая запись игрока из Firebase.
- * По новой схеме все пять полей всегда присутствуют, но мы принимаем
- * `unknown` на входе и валидируем только форму объекта.
- */
-export type FirebasePlayer = {
-  name: string
-  color: string
-  avatar: string
-  userUid: string | null
-  createdAt: number
-}
+import { FirebaseGame, Games, GameInfo, GameTitles } from '@/types'
 
 const isFirebaseGame = (value: unknown): value is FirebaseGame =>
   typeof value === 'object' && value !== null
-
-const isFirebasePlayer = (value: unknown): value is FirebasePlayer =>
-  typeof value === 'object' && value !== null
-
-export const normalizePlayers = (playersData: unknown): PlayersById => {
-  const playersById: PlayersById = {}
-
-  if (playersData === null || typeof playersData !== 'object') {
-    return playersById
-  }
-
-  for (const [id, player] of Object.entries(playersData)) {
-    if (!isFirebasePlayer(player)) {
-      console.warn('[normalizePlayers] Skipping invalid player:', id, player)
-      continue
-    }
-
-    const profile: PlayerProfile = {
-      id,
-      name: player.name,
-      color: player.color,
-      avatar: player.avatar,
-      userUid: player.userUid,
-      createdAt: player.createdAt,
-    }
-
-    playersById[id] = profile
-  }
-
-  return playersById
-}
 
 /**
  * Нормализует данные из Firebase в формат Games

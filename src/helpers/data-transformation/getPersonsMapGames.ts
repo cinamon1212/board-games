@@ -5,7 +5,7 @@ import {
   SingleGameResult,
   PlayersById,
 } from '@/types'
-import { getPlayerColor, sortPlayerName } from '../players'
+import { getPlayerColor, getPlayerProfile, sortPlayerName } from '../players'
 
 const getPlayerIdsKey = (playerIds: Array<PlayerId>) =>
   sortPlayerName(playerIds).join('&')
@@ -55,7 +55,9 @@ const getResultEntries = <T extends SingleGameResult>(
 }
 
 const getName = (playerIds: Array<PlayerId>, playersById: PlayersById) =>
-  playerIds.map((playerId) => playersById[playerId].name).join(' & ')
+  playerIds
+    .map((playerId) => getPlayerProfile(playerId, playersById).name)
+    .join(' & ')
 
 /**
  * Преобразует массив результатов партий в карту игроков или команд.
@@ -74,26 +76,17 @@ export const getPersonsMapGames = <T extends SingleGameResult>(
         : null
 
     for (const { key, playerIds, score } of getResultEntries(game)) {
-      const color = getPlayerColor(playerIds, playersById)
-      const firstPlayer =
-        playerIds.length === 1 ? playersById[playerIds[0]] : null
-      const fields = firstPlayer
-        ? {
-            id: firstPlayer.id,
-            name: firstPlayer.name,
-            color: firstPlayer.color,
-            avatar: firstPlayer.avatar,
-            userUid: firstPlayer.userUid,
-            createdAt: firstPlayer.createdAt,
-          }
-        : {
-            id: key,
-            name: getName(playerIds, playersById),
-            color,
-            avatar: '',
-            userUid: null,
-            createdAt: 0,
-          }
+      const fields =
+        playerIds.length === 1
+          ? getPlayerProfile(playerIds[0], playersById)
+          : {
+              id: key,
+              name: getName(playerIds, playersById),
+              color: getPlayerColor(playerIds, playersById),
+              avatar: '',
+              userUid: null,
+              createdAt: 0,
+            }
 
       const isWin =
         (typeof score === 'boolean' && score) ||

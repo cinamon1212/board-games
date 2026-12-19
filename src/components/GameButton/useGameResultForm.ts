@@ -1,37 +1,32 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
-import { Player } from '@/types'
+import { PlayerId } from '@/types'
 
-import { createRow, Row } from './row'
-
-type GameResultForm = {
-  rows: Row[]
-  winner: Player | ''
-  addRow: () => void
-  removeRow: (id: string) => void
-  updatePlayer: (id: string, value: Player | '') => void
-  updateScore: (id: string, score: string) => void
-  setWinner: (value: Player | '') => void
-  resetForm: () => void
-}
+import { isResultValid } from './helpers'
+import { createRow, getSelectedPlayers } from './row'
+import { GameResultForm, Row } from './types'
 
 /**
- * Инкапсулирует состояние формы ввода результата:
- * - строки игроков (rows) с их id/player/score;
- * - выбранного победителя (winner, только для булевых игр);
- * - все мутации строк и валидационные правила сброса.
- *
- * `GameButton` не знает, как устроены строки — он работает с этим hook'ом.
+ * Состояние формы ввода результата: строки игроков, победитель (булевы игры) и их мутации.
  */
 export const useGameResultForm = (
   isBoolean: boolean | undefined,
 ): GameResultForm => {
-  const [rows, setRows] = useState<Row[]>(() => [createRow(!isBoolean)])
-  const [winner, setWinner] = useState<Player | ''>('')
-
   const isNumeric = !isBoolean
+
+  const [rows, setRows] = useState<Row[]>(() => [createRow(isNumeric)])
+  const [selectedWinner, setWinner] = useState<PlayerId | ''>('')
+
+  const selectedPlayers = useMemo(() => getSelectedPlayers(rows), [rows])
+
+  // Победитель, которого убрали или заменили в строке, перестаёт считаться выбранным
+  const winner = selectedPlayers.includes(selectedWinner as PlayerId)
+    ? selectedWinner
+    : ''
+
+  const isValid = isResultValid(rows, winner, isBoolean)
 
   const addRow = useCallback(
     () => setRows((prev) => [...prev, createRow(isNumeric)]),
@@ -39,30 +34,34 @@ export const useGameResultForm = (
   )
 
   const removeRow = useCallback(
-    (id: string) => {
-      setRows((prev) => {
-        if (prev.length === 1) return [createRow(isNumeric)]
-
-        const removed = prev.find((r) => r.id === id)
-        if (removed?.player === winner) setWinner('')
-
-        return prev.filter((r) => r.id !== id)
-      })
-    },
-    [isNumeric, winner],
+    (index: number) =>
+      setRows((prev) =>
+        prev.length === 1
+          ? [createRow(isNumeric)]
+          : prev.filter((_, rowIndex) => rowIndex !== index),
+      ),
+    [isNumeric],
   )
 
-  const updatePlayer = useCallback((id: string, value: Player | '') => {
-    setRows((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, player: value } : row)),
-    )
-  }, [])
+  const updatePlayer = useCallback(
+    (index: number, player: PlayerId | '') =>
+      setRows((prev) =>
+        prev.map((row, rowIndex) =>
+          rowIndex === index ? { ...row, player } : row,
+        ),
+      ),
+    [],
+  )
 
-  const updateScore = useCallback((id: string, score: string) => {
-    setRows((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, score } : row)),
-    )
-  }, [])
+  const updateScore = useCallback(
+    (index: number, score: string) =>
+      setRows((prev) =>
+        prev.map((row, rowIndex) =>
+          rowIndex === index ? { ...row, score } : row,
+        ),
+      ),
+    [],
+  )
 
   const resetForm = useCallback(() => {
     setWinner('')
@@ -72,6 +71,8 @@ export const useGameResultForm = (
   return {
     rows,
     winner,
+    selectedPlayers,
+    isValid,
     addRow,
     removeRow,
     updatePlayer,

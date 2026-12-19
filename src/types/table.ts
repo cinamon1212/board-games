@@ -1,4 +1,5 @@
 import { CSSProperties } from 'styled-components'
+import { PlayerProfile } from './player'
 import { PersonMapItem } from './statistics'
 
 /**
@@ -33,8 +34,8 @@ export type TableSortKey = 'none' | 'asc' | 'desc'
  * Содержит имя игрока и статистику (среднее, минимум, максимум, количество игр, win rate)
  */
 export type TableData = {
-  /** Имя игрока или команды */
-  name: string
+  /** Отображаемое имя игрока или команды (не id: id лежит в поле `id`) */
+  name: PlayerProfile['name']
 } & Partial<PersonMapItem<number | boolean>>
 
 /**

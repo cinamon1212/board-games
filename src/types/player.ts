@@ -1,7 +1,5 @@
 export type PlayerId = string
 
-export type Player = PlayerId
-
 /**
  * Профиль игрока, как он хранится в узле `players` в Firebase.
  * Все пять полей (`name`, `color`, `avatar`, `userUid`, `createdAt`)
@@ -15,6 +13,9 @@ export type PlayerProfile = {
   userUid: string | null
   createdAt: number
 }
+
+/** Сырая запись игрока из Firebase: id — ключ узла, поэтому в самой записи его нет */
+export type FirebasePlayer = Omit<PlayerProfile, 'id'>
 
 export type PlayerList = Array<PlayerProfile>
 

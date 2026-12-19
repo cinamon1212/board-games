@@ -1,38 +1,16 @@
 'use client'
 
-import { memo, useMemo } from 'react'
-
-import { GameTitles, Player, PlayersById } from '@/types'
+import { useMemo } from 'react'
 
 import { Select } from '../Select'
 import { BooleanInput } from '../BooleanInput'
 import { NumericInput } from '../NumericInput'
 
-import { Row } from './row'
 import { Field, FieldLabel, PlayerRow, RemovePlayerButton } from './styles'
+import { PlayerFormRowProps } from './types'
 
-type PlayerFormRowProps = {
-  row: Row
-  title: GameTitles
-  isBoolean: boolean | undefined
-  isSubmitting: boolean
-  winner: Player | ''
-  playersById: PlayersById
-  selectedPlayers: Player[]
-  onUpdatePlayer: (id: string, value: Player | '') => void
-  onUpdateScore: (id: string, score: string) => void
-  onRemove: (id: string) => void
-  onSetWinner: (value: Player | '') => void
-}
-
-/**
- * Мемоизированная строка формы.
- *
- * `options` для `<Select>` стабилен, пока не изменились
- * `playersById` (стабильная ссылка из Redux) или `selectedPlayers` —
- * это убирает «прыжки» react-select при перерендере формы.
- */
-export const PlayerFormRow = memo(function PlayerFormRow({
+export const PlayerFormRow = ({
+  index,
   row,
   title,
   isBoolean,
@@ -44,7 +22,7 @@ export const PlayerFormRow = memo(function PlayerFormRow({
   onUpdateScore,
   onRemove,
   onSetWinner,
-}: PlayerFormRowProps) {
+}: PlayerFormRowProps) => {
   const options = useMemo(() => {
     const taken = new Set(selectedPlayers)
     return Object.values(playersById)
@@ -55,11 +33,11 @@ export const PlayerFormRow = memo(function PlayerFormRow({
   return (
     <PlayerRow>
       <Field>
-        <FieldLabel htmlFor={`player-${row.id}`}>Игрок</FieldLabel>
+        <FieldLabel htmlFor={`player-${index}`}>Игрок</FieldLabel>
 
         <Select
           value={row.player}
-          onChange={(value) => onUpdatePlayer(row.id, value)}
+          onChange={(value) => onUpdatePlayer(index, value)}
           isDisabled={isSubmitting}
           options={options}
         />
@@ -78,15 +56,15 @@ export const PlayerFormRow = memo(function PlayerFormRow({
         </Field>
       ) : (
         <Field>
-          <FieldLabel htmlFor={`score-${row.id}`}>Результат</FieldLabel>
+          <FieldLabel htmlFor={`score-${index}`}>Результат</FieldLabel>
 
           <NumericInput
-            id={`score-${row.id}`}
+            id={`score-${index}`}
             type='number'
             inputMode='numeric'
             placeholder='0'
             value={row.score ?? ''}
-            onChange={(e) => onUpdateScore(row.id, e.target.value)}
+            onChange={(e) => onUpdateScore(index, e.target.value)}
             disabled={isSubmitting}
           />
         </Field>
@@ -94,11 +72,11 @@ export const PlayerFormRow = memo(function PlayerFormRow({
 
       <RemovePlayerButton
         type='button'
-        onClick={() => onRemove(row.id)}
+        onClick={() => onRemove(index)}
         disabled={isSubmitting}
       >
         Удалить
       </RemovePlayerButton>
     </PlayerRow>
   )
-})
+}

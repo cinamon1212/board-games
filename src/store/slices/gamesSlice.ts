@@ -4,15 +4,17 @@ import {
   createSlice,
   PayloadAction,
 } from '@reduxjs/toolkit'
-import { get, ref, set } from 'firebase/database'
+import { ref, set } from 'firebase/database'
 
+import { FIREBASE_ERRORS, GAMES_ERRORS } from '@/constants'
 import {
+  ensureFirebaseAuthReady,
   getFirebaseAuth,
   getFirebaseDatabase,
   normalizeGames,
-  normalizePlayers,
+  readNode,
 } from '@/helpers'
-import { Games, GameInfo, GameTitles, PlayerList, PlayersById } from '@/types'
+import { FirebaseGame, Games, GameInfo, GameTitles } from '@/types'
 import type { RootState } from '@/store'
 
 import { logout } from './authSlice'
@@ -24,12 +26,6 @@ export type GamesState = {
   loading: boolean
   error: string | null
   games: Games
-  playersById: PlayersById
-}
-
-type FetchGamesPayload = {
-  games: Games
-  playersById: PlayersById
 }
 
 /**
@@ -46,89 +42,39 @@ const initialState: GamesState = {
   loading: false,
   error: null,
   games: [],
-  playersById: {},
 }
 
 /**
- * Убедиться, что Firebase Auth готов
- */
-const ensureFirebaseAuthReady = async () => {
-  const firebaseAuth = getFirebaseAuth() as ReturnType<
-    typeof getFirebaseAuth
-  > & {
-    authStateReady?: () => Promise<void>
-  }
-
-  if (typeof firebaseAuth.authStateReady === 'function') {
-    await firebaseAuth.authStateReady()
-  }
-}
-
-/**
- * Безопасно читает узел; при Permission denied или другом отказе возвращает null,
- * чтобы один заблокированный путь не валил всю загрузку.
- */
-const safeGet = async (
-  database: ReturnType<typeof getFirebaseDatabase>,
-  path: string,
-): Promise<unknown> => {
-  try {
-    const snapshot = await get(ref(database, path))
-    return snapshot.val()
-  } catch (error) {
-    console.warn(`[fetchGames] Не удалось прочитать "${path}":`, error)
-    return null
-  }
-}
-
-/**
- * Thunk для загрузки игр и игроков из Firebase.
+ * Thunk для загрузки игр из Firebase.
  *
- * Новая структура данных:
+ * Структура данных:
  *   results/boolean/{slug}/{title, games, isBoolean, imgPath, params}
  *   results/numeric/{slug}/{title, games, isBoolean, imgPath, params}
- *   players/{playerId}/{name, color, avatar, userUid, createdAt}
  *
  * games — массив объектов формата Record<playerId, number|boolean>
  * (или { teams: [{ players: [...ids], score }] } для командных игр).
  */
 export const fetchGames = createAsyncThunk<
-  FetchGamesPayload,
+  Games,
   void,
   { rejectValue: string }
 >('games/fetchGames', async (_, { rejectWithValue }) => {
   try {
-    // Redux может уже знать JWT из localStorage, а Firebase Auth ещё восстанавливает currentUser — без этого Realtime Database даёт Permission denied
     await ensureFirebaseAuthReady()
 
-    const firebaseAuth = getFirebaseAuth()
-    if (!firebaseAuth.currentUser) {
-      return rejectWithValue(
-        'Сессия Firebase не восстановлена. Выйдите и войдите снова.',
-      )
+    if (!getFirebaseAuth().currentUser) {
+      return rejectWithValue(FIREBASE_ERRORS.sessionNotRestored)
     }
 
-    const database = getFirebaseDatabase()
-
-    const [booleanData, numericData, playersData] = await Promise.all([
-      safeGet(database, 'results/boolean'),
-      safeGet(database, 'results/numeric'),
-      safeGet(database, 'players'),
+    const [booleanData, numericData] = await Promise.all([
+      readNode('results/boolean'),
+      readNode('results/numeric'),
     ])
 
-    if (booleanData === null && numericData === null && playersData === null) {
-      return rejectWithValue(
-        'Не удалось прочитать данные из Firebase. Проверьте правила безопасности Realtime Database.',
-      )
-    }
-
-    const normalizedGames = normalizeGames(booleanData, numericData)
-    const playersById = normalizePlayers(playersData)
-
-    return { games: normalizedGames, playersById }
+    return normalizeGames(booleanData, numericData)
   } catch (error) {
     console.error('[fetchGames] Error:', error)
-    return rejectWithValue('Не удалось загрузить игры из Firebase.')
+    return rejectWithValue(GAMES_ERRORS.loadFailed)
   }
 })
 
@@ -146,23 +92,21 @@ export const saveGameResult = createAsyncThunk<
 
     const firebaseAuth = getFirebaseAuth()
     if (!firebaseAuth.currentUser) {
-      return rejectWithValue('Необходимо авторизоваться.')
+      return rejectWithValue(GAMES_ERRORS.authRequired)
     }
 
-    const database = getFirebaseDatabase()
     const type = payload.isBoolean ? 'boolean' : 'numeric'
     const { slug, title, results } = payload
 
     // Защита от undefined slug - не писать в "undefined" ветку
     if (!slug) {
       console.error('[saveGameResult] slug is undefined or empty')
-      return rejectWithValue('Ошибка: идентификатор игры не определен.')
+      return rejectWithValue(GAMES_ERRORS.slugMissing)
     }
 
     // Получаем текущий массив games
-    const gameRef = ref(database, `results/${type}/${slug}`)
-    const snapshot = await get(gameRef)
-    const currentData = snapshot.val()
+    const gamePath = `results/${type}/${slug}`
+    const currentData = (await readNode(gamePath)) as FirebaseGame | null
 
     // Объединяем существующие игры с новой или создаём новый массив
     const updatedGames = currentData?.games
@@ -179,12 +123,12 @@ export const saveGameResult = createAsyncThunk<
     }
 
     // Записываем обновлённые данные
-    await set(gameRef, gameData)
+    await set(ref(getFirebaseDatabase(), gamePath), gameData)
 
     await dispatch(fetchGames())
   } catch (error) {
     console.error('[saveGameResult] Error:', error)
-    return rejectWithValue('Не удалось сохранить результат игры.')
+    return rejectWithValue(GAMES_ERRORS.saveFailed)
   }
 })
 
@@ -210,23 +154,21 @@ export const gamesSlice = createSlice({
       })
       .addCase(fetchGames.fulfilled, (state, action) => {
         state.loading = false
-        state.games = action.payload.games
-        state.playersById = action.payload.playersById
+        state.games = action.payload
         state.error = null
       })
       .addCase(fetchGames.rejected, (state, action) => {
         console.error('[gamesSlice] fetchGames.rejected:', action.payload)
         state.loading = false
-        state.error = action.payload ?? 'Не удалось загрузить игры из Firebase.'
+        state.error = action.payload ?? GAMES_ERRORS.loadFailed
       })
       .addCase(saveGameResult.rejected, (state, action) => {
         console.error('[gamesSlice] saveGameResult.rejected:', action.payload)
-        state.error = action.payload ?? 'Не удалось сохранить результат игры.'
+        state.error = action.payload ?? GAMES_ERRORS.saveFailed
       })
       .addCase(logout.fulfilled, (state) => {
         // После выхода сбрасываем кэш, чтобы при следующем входе снова загрузить актуальные данные
         state.games = []
-        state.playersById = {}
         state.error = null
         state.loading = false
       })
@@ -238,13 +180,6 @@ export const { clearGamesError, setGames } = gamesSlice.actions
 
 // Простой селектор для получения всех игр
 export const selectGames = (state: RootState) => state.games.games
-
-export const selectPlayersById = (state: RootState) => state.games.playersById
-
-export const selectPlayersList = createSelector(
-  [selectPlayersById],
-  (playersById): PlayerList => Object.values(playersById),
-)
 
 // Селектор для получения состояния загрузки
 export const selectGamesLoading = (state: RootState) => state.games.loading

@@ -1,65 +1,42 @@
-import {
-  BooleanResultValue,
-  NumericResultValue,
-  Player,
-  PlayersById,
-} from '@/types'
+import { GAME_RESULT_MESSAGES } from '@/constants'
+import { BooleanResultValue, NumericResultValue, PlayerId } from '@/types'
 
-import { getPlayerName, Row } from './row'
+import { Row } from './types'
+
+const isScoreValid = (score: string | undefined) =>
+  !!score?.trim() && Number.isFinite(Number(score))
 
 /**
- * Превращает строки формы в числовой результат для сохранения.
- * Бросает Error с человекочитаемым сообщением при любой ошибке валидации.
+ * Можно ли отправить результат: у каждой строки выбран игрок,
+ * в числовой игре у всех указан результат, в булевой выбран победитель из добавленных.
  */
-export const buildNumericResults = (
+export const isResultValid = (
   rows: Row[],
-  playersById: PlayersById,
-): NumericResultValue => {
-  if (!rows.length) throw new Error('Добавьте хотя бы одного игрока.')
+  winner: PlayerId | '',
+  isBoolean: boolean | undefined,
+): boolean => {
+  if (!rows.length || rows.some(({ player }) => !player)) return false
 
-  return rows.reduce<NumericResultValue>((acc, { player, score }) => {
-    if (!player) throw new Error('Выберите игрока для каждой строки.')
-    if (!score?.trim())
-      throw new Error(
-        `Укажите результат для игрока "${getPlayerName(player, playersById)}".`,
-      )
+  if (isBoolean) return rows.some(({ player }) => player === winner)
 
-    const parsed = Number(score)
-    if (!Number.isFinite(parsed))
-      throw new Error(
-        `Некорректный результат для игрока "${getPlayerName(player, playersById)}".`,
-      )
-    if (player in acc) throw new Error('Игрок не может быть добавлен дважды.')
-
-    acc[player] = parsed
-    return acc
-  }, {})
+  return rows.every(({ score }) => isScoreValid(score))
 }
 
-/**
- * Превращает строки формы в булевый результат (победитель/проигравшие).
- * Бросает Error с человекочитаемым сообщением при любой ошибке валидации.
- */
+/** Строки валидной формы → числовой результат для сохранения */
+export const buildNumericResults = (rows: Row[]): NumericResultValue =>
+  Object.fromEntries(rows.map(({ player, score }) => [player, Number(score)]))
+
+/** Строки валидной формы → булевый результат (победитель/проигравшие) */
 export const buildBooleanResults = (
   rows: Row[],
-  winner: Player | '',
-): BooleanResultValue => {
-  if (!rows.length) throw new Error('Добавьте хотя бы одного игрока.')
-  if (!winner) throw new Error('Выберите победителя.')
+  winner: PlayerId | '',
+): BooleanResultValue =>
+  Object.fromEntries(rows.map(({ player }) => [player, player === winner]))
 
-  const players: Player[] = []
-  for (const { player } of rows) {
-    if (!player) throw new Error('Выберите игрока для каждой строки.')
-    if (players.includes(player))
-      throw new Error('Игрок не может быть добавлен дважды.')
-    players.push(player)
-  }
+/** unwrap() у thunk отклоняется строкой из rejectWithValue, а не Error */
+export const getErrorMessage = (error: unknown): string => {
+  if (typeof error === 'string') return error
+  if (error instanceof Error) return error.message
 
-  return players.reduce<BooleanResultValue>((acc, player) => {
-    acc[player] = player === winner
-    return acc
-  }, {})
+  return GAME_RESULT_MESSAGES.sendFailed
 }
-
-export const getErrorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : 'Не удалось отправить результат.'

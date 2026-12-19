@@ -18,3 +18,6 @@ export * from './ui'
 
 // Auth helpers
 export * from './auth'
+
+// Firebase Realtime Database helpers
+export * from './db'
