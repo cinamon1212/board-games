@@ -10,12 +10,12 @@ import { AUTH_REQUEST_ERRORS } from '../../constants'
 import type { AuthSession, AuthState, AuthUser, Message } from '../../types'
 
 import {
-  getFirebaseAuth,
-  saveAuthSession,
+  clearNodeCache,
   clearStoredAuthSession,
   createAuthSessionFromFirebaseUser,
-  getStoredAuthSession,
+  ensureFirebaseAuthReady,
   getAuthError,
+  getFirebaseAuth,
 } from '../../helpers'
 
 const initialState: AuthState = {
@@ -28,10 +28,16 @@ const initialState: AuthState = {
   message: null,
 }
 
+/** Восстанавливает сессию из Firebase Auth (SDK сам хранит и обновляет токен) */
 export const initAuth = createAsyncThunk('auth/init', async () => {
   if (typeof window === 'undefined') return null
 
-  return getStoredAuthSession()
+  clearStoredAuthSession()
+  await ensureFirebaseAuthReady()
+
+  const firebaseUser = getFirebaseAuth().currentUser
+
+  return firebaseUser ? createAuthSessionFromFirebaseUser(firebaseUser) : null
 })
 
 export const registration = createAsyncThunk<
@@ -53,9 +59,8 @@ export const registration = createAsyncThunk<
       return rejectWithValue(AUTH_REQUEST_ERRORS.registrationFailed)
     }
 
-    const session = await createAuthSessionFromFirebaseUser(firebaseUser)
+    const session = await createAuthSessionFromFirebaseUser(firebaseUser, true)
 
-    saveAuthSession(session)
     dispatch(clearMessage())
 
     return session
@@ -92,9 +97,8 @@ export const login = createAsyncThunk<
       return rejectWithValue(AUTH_REQUEST_ERRORS.loginFailed)
     }
 
-    const session = await createAuthSessionFromFirebaseUser(firebaseUser)
+    const session = await createAuthSessionFromFirebaseUser(firebaseUser, true)
 
-    saveAuthSession(session)
     dispatch(clearMessage())
 
     return session
@@ -115,6 +119,7 @@ export const login = createAsyncThunk<
 export const logout = createAsyncThunk('auth/logout', async () => {
   if (typeof window !== 'undefined') {
     clearStoredAuthSession()
+    clearNodeCache()
   }
 
   await signOut(getFirebaseAuth())
@@ -151,6 +156,11 @@ export const authSlice = createSlice({
           state.isAuth = true
         }
       })
+      .addCase(initAuth.rejected, (state, action) => {
+        // Без этого AuthGuard навсегда остался бы на лоадере
+        console.error('[authSlice] initAuth.rejected:', action.error)
+        state.initialized = true
+      })
       .addCase(registration.pending, (state) => {
         state.loading = true
       })
@@ -177,12 +187,17 @@ export const authSlice = createSlice({
       .addCase(login.rejected, (state) => {
         state.loading = false
       })
-      .addCase(logout.fulfilled, (state) => {
-        state.token = null
-        state.isAuth = false
-        state.user = null
-        state.isAdmin = false
-      })
+      // Даже если signOut упал, локальная сессия уже стёрта — не держим пользователя «вошедшим»
+      .addMatcher(
+        (action) =>
+          logout.fulfilled.match(action) || logout.rejected.match(action),
+        (state) => {
+          state.token = null
+          state.isAuth = false
+          state.user = null
+          state.isAdmin = false
+        },
+      )
   },
 })
 

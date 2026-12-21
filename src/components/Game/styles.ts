@@ -1,6 +1,6 @@
 import { BREAK_POINTS } from '@/constants'
 import Link from 'next/link'
-import styled from 'styled-components'
+import { styled } from 'styled-components'
 
 export const GameWrapper = styled.article`
   position: relative;

@@ -1,38 +1,38 @@
-import { GameTitles, PlayerId, PlayersById } from '@/types'
+import { PlayerId, PlayersById } from '@/types'
 
 /**
- * Строка формы ввода результата.
+ * Строка формы ввода результата: `id` — стабильный ключ строки для React.
  * `player` — пустая строка, пока игрок не выбран; `score` есть только в числовых играх.
  */
 export type Row = {
-  player: PlayerId | ''
+  id: string
+  player: PlayerId
   score?: string
 }
 
 export type GameResultForm = {
   rows: Row[]
-  winner: PlayerId | ''
+  winner: PlayerId
   selectedPlayers: PlayerId[]
   isValid: boolean
   addRow: () => void
-  removeRow: (index: number) => void
-  updatePlayer: (index: number, value: PlayerId | '') => void
-  updateScore: (index: number, score: string) => void
-  setWinner: (value: PlayerId | '') => void
+  removeRow: (rowId: string) => void
+  updatePlayer: (rowId: string, value: PlayerId) => void
+  updateScore: (rowId: string, score: string) => void
+  setWinner: (value: PlayerId) => void
   resetForm: () => void
 }
 
 export type PlayerFormRowProps = {
-  index: number
   row: Row
-  title: GameTitles
+  title: string
   isBoolean: boolean | undefined
   isSubmitting: boolean
-  winner: PlayerId | ''
+  winner: PlayerId
   playersById: PlayersById
   selectedPlayers: PlayerId[]
-  onUpdatePlayer: (index: number, value: PlayerId | '') => void
-  onUpdateScore: (index: number, score: string) => void
-  onRemove: (index: number) => void
-  onSetWinner: (value: PlayerId | '') => void
+  onUpdatePlayer: (rowId: string, value: PlayerId) => void
+  onUpdateScore: (rowId: string, score: string) => void
+  onRemove: (rowId: string) => void
+  onSetWinner: (value: PlayerId) => void
 }

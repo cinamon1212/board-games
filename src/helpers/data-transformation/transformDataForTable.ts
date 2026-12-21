@@ -1,4 +1,5 @@
 import { PersonsMap, SingleGameResult, TableDataArr } from '@/types'
+import { compareTableValues } from '../ui/compareTableValues'
 
 /**
  * Преобразует карту игроков в массив данных для таблицы.
@@ -20,17 +21,7 @@ export const transformDataForTable = (
     if (current) tableDataArr.push({ ...current, name: current.name })
   }
 
-  return tableDataArr.sort((firstItem, secondItem) => {
-    const firstAvg = firstItem[flag]
-    const secondAvg = secondItem[flag]
-
-    let res = 0
-
-    if (firstAvg && secondAvg) {
-      if (firstAvg < secondAvg) res = 1
-      else res = -1
-    }
-
-    return res
-  })
+  return tableDataArr.toSorted((firstItem, secondItem) =>
+    compareTableValues(firstItem[flag], secondItem[flag], 'desc'),
+  )
 }

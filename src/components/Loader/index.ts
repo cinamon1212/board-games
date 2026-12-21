@@ -1,1 +1,1 @@
-export { Loader } from './styles'
+export { Loader } from './Loader'

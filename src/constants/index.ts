@@ -15,3 +15,7 @@ export * from './games'
 export * from './players'
 
 export * from './firebase'
+
+export * from './colors'
+export * from './dbPaths'
+export * from './homeCarousel'

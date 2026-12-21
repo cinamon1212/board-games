@@ -3,44 +3,54 @@
 import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
 
-import { RootState, useAppDispatch } from '@/store'
+import { DB_PATHS } from '@/constants'
+import { normalizeGames, normalizePlayers, readCachedNode } from '@/helpers'
 import {
-  selectAuthInitialized,
-  selectIsAuthenticated,
   fetchGames,
   fetchPlayers,
+  selectAuthInitialized,
+  setGames,
+  setMessage,
+  setPlayers,
+  useAppDispatch,
 } from '@/store'
+import type { RootState } from '@/store'
 
-let hasRequestedGames = false
-
+/**
+ * Сразу показывает данные прошлого визита из кэша, затем один раз загружает свежие.
+ * Ошибка показывается тостом без повтора (иначе бесконечные запросы при Permission denied).
+ */
 export function ResultsInitializer() {
   const dispatch = useAppDispatch()
   const authInitialized = useSelector(selectAuthInitialized)
-  const isAuthenticated = useSelector(selectIsAuthenticated)
-  const loading = useSelector((state: RootState) => state.games.loading)
-  const games = useSelector((state: RootState) => state.games.games)
+  const uid = useSelector((state: RootState) => state.auth.user?.uid ?? null)
 
   useEffect(() => {
-    // Не грузим Firebase, пока пользователь не вошёл (в т.ч. на страницах логина/регистрации)
-    if (!isAuthenticated) {
-      hasRequestedGames = false
-      return
+    if (!authInitialized || !uid) return
+
+    const showError = (message: unknown) => {
+      if (typeof message === 'string') {
+        dispatch(setMessage({ type: 'danger', value: message }))
+      }
     }
 
-    if (!authInitialized || hasRequestedGames || loading || games.length > 0) {
-      return
+    const cachedGames = normalizeGames(
+      readCachedNode(uid, DB_PATHS.booleanResults),
+      readCachedNode(uid, DB_PATHS.numericResults),
+    )
+    const cachedPlayers = normalizePlayers(
+      readCachedNode(uid, DB_PATHS.players),
+    )
+
+    // Игры без игроков показывать нельзя: вместо имён были бы id
+    if (cachedGames.length && Object.keys(cachedPlayers).length) {
+      dispatch(setPlayers(cachedPlayers))
+      dispatch(setGames(cachedGames))
     }
 
-    hasRequestedGames = true
-
-    void Promise.all([
-      dispatch(fetchGames()).unwrap(),
-      dispatch(fetchPlayers()).unwrap(),
-    ]).catch(() => {
-      // После отклонения (в т.ч. Permission denied) даём возможность повторить запрос
-      hasRequestedGames = false
-    })
-  }, [authInitialized, dispatch, games.length, isAuthenticated, loading])
+    dispatch(fetchGames()).unwrap().catch(showError)
+    dispatch(fetchPlayers()).unwrap().catch(showError)
+  }, [authInitialized, uid, dispatch])
 
   return null
 }

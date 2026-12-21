@@ -11,6 +11,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 
 import {
   AUTH_ATTEMPTS_LIMIT,
+  AUTH_ATTEMPTS_RESET_MS,
   AUTH_FORM_VALIDATION,
   AUTH_REQUEST_ERRORS,
   getAuthPasswordMinLengthMessage,
@@ -54,10 +55,10 @@ export const useAuthForm = (mode: AuthMode = 'login') => {
   )
 
   useEffect(() => {
-    if (isTooManyAttempts) {
-      const timer = setTimeout(() => setSubmitCount(0), 3000)
-      return () => clearTimeout(timer)
-    }
+    if (!isTooManyAttempts) return undefined
+
+    const timer = setTimeout(() => setSubmitCount(0), AUTH_ATTEMPTS_RESET_MS)
+    return () => clearTimeout(timer)
   }, [isTooManyAttempts])
 
   const onSubmit = handleSubmit(async (values: AuthUser) => {
@@ -73,15 +74,13 @@ export const useAuthForm = (mode: AuthMode = 'login') => {
       reset()
       router.push('/')
     } catch (err: unknown) {
-      let message: string = AUTH_REQUEST_ERRORS.generic
-
-      if (err instanceof Error) {
-        message = err.message
-      }
+      // Отказ thunk (строка) уже показан тостом с понятным текстом — не затираем его общим
+      if (typeof err === 'string') return
 
       dispatch(
         setMessage({
-          value: message,
+          value:
+            err instanceof Error ? err.message : AUTH_REQUEST_ERRORS.generic,
           type: 'danger',
         }),
       )

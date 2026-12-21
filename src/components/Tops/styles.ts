@@ -1,89 +1,101 @@
-import { BREAK_POINTS, CROWN_ICON_COLORS } from '@/constants'
-import styled from 'styled-components'
+import { BREAK_POINTS, COLORS, CROWN_ICON_COLORS } from '@/constants'
+import { styled } from 'styled-components'
 
 export const TopThreeContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  margin-top: 84px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+
+  /* На планшете и телефоне три колонки слишком узкие: карточки встают списком */
+  @media (max-width: ${BREAK_POINTS.md}) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
 `
 
-export const PlayerPosition = styled.div<{ $position: number }>`
+export const PlaceCard = styled.div<{ $position: number }>`
   display: flex;
-  flex-direction: column;
   align-items: center;
-  position: relative;
-  z-index: ${({ $position }) => ($position === 1 ? '2' : '1')};
-  order: ${({ $position }) =>
-    $position === 1 ? '2' : $position === 2 ? '1' : '3'};
-  transform: ${({ $position }) =>
-    $position === 1 ? 'scale(1.4)' : 'scale(1)'};
-  bottom: ${({ $position }) => ($position === 1 ? '30px' : '')};
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: ${COLORS.surface};
+  border: 1px solid
+    ${({ $position }) =>
+      $position === 1 ? 'rgba(242, 153, 74, 0.55)' : COLORS.border};
+
+  @media (max-width: ${BREAK_POINTS.md}) {
+    gap: 12px;
+    padding: 10px 14px;
+  }
 `
 
-type AvatarContainerProps = {
-  $background: string
-}
+/** Кольцо цвета места вокруг цвета игрока */
+export const AvatarRing = styled.div<{ $position: number }>`
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  padding: 4px;
 
-export const AvatarContainer = styled.div<AvatarContainerProps>`
+  @media (max-width: ${BREAK_POINTS.md}) {
+    width: 44px;
+    height: 44px;
+    padding: 3px;
+  }
+  border-radius: 50%;
+  background: ${({ $position }) =>
+    `linear-gradient(135deg, ${CROWN_ICON_COLORS[$position].startColor}, ${CROWN_ICON_COLORS[$position].stopColor})`};
+`
+
+export const Avatar = styled.div<{ $background: string }>`
   width: 100%;
   height: 100%;
   border-radius: 50%;
+  border: 2px solid ${COLORS.surface};
   background: ${({ $background }) => $background};
 `
 
-export const PlayerScore = styled.span`
-  font-size: 14px;
-  margin-top: 4px;
-  color: #696969;
+export const PlaceInfo = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 `
 
-export const CrownContainer = styled.div`
-  position: absolute;
-  top: -36px;
-  left: 50%;
-  transform: translateX(-50%);
-`
-
+/** Длинное парное имя переносится внутри карточки, не больше двух строк */
 export const PlayerName = styled.span`
-  color: white;
-  margin-bottom: 4px;
+  color: ${COLORS.text};
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 `
 
-type AvatarBorderProps = {
-  $background: string
-  $position: number
-}
+/** Подпись переносится целыми частями: «1 место» и «· среднее 56» */
+export const PlaceCaption = styled.span`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 4px;
+  color: ${COLORS.muted};
+  font-size: 13px;
+`
 
-export const AvatarBorder = styled.div<AvatarBorderProps>`
-  border-radius: 50%;
-  background: ${({ $background }) => $background};
-  width: 100px;
-  height: 100px;
-  position: relative;
-  padding: 4px;
+export const CaptionPart = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+`
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    padding: 4px;
-    background: ${({ $position }) =>
-      `linear-gradient(90deg, ${CROWN_ICON_COLORS[$position].startColor}, ${CROWN_ICON_COLORS[$position].stopColor})`};
-    mask-composite: exclude;
-    z-index: 0;
-  }
-
-  > * {
-    position: relative;
-    z-index: 1;
-    border-radius: 50%;
-    width: 100%;
-    height: 100%;
-  }
-
-  @media (max-width: ${BREAK_POINTS.md}) {
-    width: 80px;
-    height: 80px;
-  }
+/** Корона места рядом с подписью «N место» */
+export const CrownContainer = styled.span`
+  display: inline-flex;
+  flex: 0 0 auto;
 `

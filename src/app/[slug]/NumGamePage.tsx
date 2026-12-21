@@ -1,54 +1,52 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { LineWrapper, PageWrapper } from './styles'
 
 import { Line } from 'react-chartjs-2'
 
-import { DropdownFilter, GameButton, Table } from '@/components'
-import { getTransformedDataFromNumGames } from '@/helpers'
+import { Table } from '@/components'
+import {
+  createReferenceLinesPlugin,
+  getReferenceLines,
+  getTransformedDataFromNumGames,
+} from '@/helpers'
 
 import { NumGamePageProps } from './types'
 
-import { useChartData } from '@/hooks'
-import { LINE_OPTIONS } from '@/constants'
-
-import { ChartJSOrUndefined } from 'node_modules/react-chartjs-2/dist/types'
+import { useChartData, useChartHighlight } from '@/hooks'
 
 import { StatisticContainer } from './StatisticContainer'
 
 export const NumGamePage = ({
   numGames,
   title,
-  slug,
-  params,
   playersById,
 }: NumGamePageProps) => {
-  const [filteredGames, setFilteredGames] = useState(numGames)
+  // Мемоизация обязательна: новый gamesForChart на каждый рендер перерисовывал бы график по кругу
+  const { gamesForChart, scoreStats, tableDataArr } = useMemo(
+    () => getTransformedDataFromNumGames(numGames, playersById),
+    [numGames, playersById],
+  )
 
-  const { gamesForChart, scoreStats, tableDataArr } =
-    getTransformedDataFromNumGames(filteredGames, playersById)
-
-  const chartRef = useRef<ChartJSOrUndefined<'line'> | null>(null)
-  const chartData = useChartData(chartRef, gamesForChart)
+  const { highlightedId, options } = useChartHighlight()
+  const chartData = useChartData(gamesForChart, highlightedId)
+  const referenceLinesPlugins = useMemo(
+    () => [createReferenceLinesPlugin(getReferenceLines(scoreStats))],
+    [scoreStats],
+  )
 
   return (
     <PageWrapper>
-      <StatisticContainer
-        tableDataArr={tableDataArr}
-        games={filteredGames}
-        title={title}
-        scoreStats={scoreStats}
-      />
-      <GameButton title={title} slug={slug} />
-      <DropdownFilter
-        games={numGames}
-        params={params}
-        onFilterChange={setFilteredGames}
-      />
+      <StatisticContainer tableDataArr={tableDataArr} title={title} />
       {gamesForChart && (
         <LineWrapper>
-          <Line data={chartData} options={LINE_OPTIONS} ref={chartRef} />
+          <Line
+            data={chartData}
+            options={options}
+            plugins={referenceLinesPlugins}
+            datasetIdKey='id'
+          />
         </LineWrapper>
       )}
       <Table tableDataArr={tableDataArr} />

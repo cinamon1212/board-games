@@ -1,7 +1,6 @@
 import { ChangeEventHandler } from 'react'
 
-import { InputIcon, SearchInputWrapper } from './styles'
-import { Input } from '@/app/styles'
+import { InputIcon, SearchField, SearchInputWrapper } from './styles'
 
 type SearchInputProps = {
   setInputValue: React.Dispatch<React.SetStateAction<string>>
@@ -19,14 +18,20 @@ export const SearchInput = ({
 
   return (
     <SearchInputWrapper>
-      <InputIcon src='/search-icon.png' alt='search' style={{ left: '12px' }} />
-      <Input placeholder='Поиск' value={inputValue} onChange={onChange} />
+      <InputIcon src='/search-icon.png' alt='' $side='left' />
+      <SearchField
+        placeholder='Поиск'
+        aria-label='Поиск игры'
+        value={inputValue}
+        onChange={onChange}
+      />
       {inputValue && (
         <InputIcon
           src='/close-icon.png'
-          alt='close'
+          alt='Очистить поиск'
           onClick={onClose}
-          style={{ right: '12px', cursor: 'pointer' }}
+          $side='right'
+          style={{ cursor: 'pointer' }}
         />
       )}
     </SearchInputWrapper>

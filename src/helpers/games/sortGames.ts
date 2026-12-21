@@ -15,7 +15,7 @@ export const sortGamesByCount = (games: Games): Games => {
     return []
   }
 
-  return [...games].sort((a: GameInfo, b: GameInfo) => {
+  return games.toSorted((a: GameInfo, b: GameInfo) => {
     const aCount = a?.games?.length ?? 0
     const bCount = b?.games?.length ?? 0
 

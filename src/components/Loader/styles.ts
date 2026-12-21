@@ -1,28 +1,39 @@
-import styled from 'styled-components'
+import { keyframes, styled } from 'styled-components'
 
-export const Loader = styled.div`
-  .loader {
-    width: fit-content;
-    font-weight: bold;
-    font-family: monospace;
-    text-shadow:
-      0 0 0 rgb(255 0 0),
-      0 0 0 rgb(0 255 0),
-      0 0 0 rgb(0 0 255);
-    font-size: 30px;
-    animation: l32 1s infinite cubic-bezier(0.5, -2000, 0.5, 2000);
-  }
-  .loader:before {
-    content: 'Loading...';
-  }
+import { COLORS } from '@/constants'
 
-  @keyframes l32 {
-    25%,
-    100% {
-      text-shadow:
-        0.03px -0.01px 0.01px rgb(255 0 0),
-        0.02px 0.02px 0 rgb(0 255 0),
-        -0.02px 0.02px 0 rgb(0 0 255);
-    }
+const spin = keyframes`
+  to {
+    transform: rotate(360deg);
   }
+`
+
+export const LoaderWrapper = styled.output`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40vh;
+`
+
+export const Spinner = styled.span`
+  width: 48px;
+  height: 48px;
+  border: 4px solid ${COLORS.border};
+  border-top-color: ${COLORS.accent};
+  border-radius: 50%;
+  animation: ${spin} 0.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 2s;
+  }
+`
+
+export const VisuallyHidden = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 `

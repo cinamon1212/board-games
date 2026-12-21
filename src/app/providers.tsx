@@ -3,7 +3,7 @@
 import { Provider } from 'react-redux'
 import { store } from '@/store'
 import { ReactNode } from 'react'
-import { Toast } from '../components'
+import { PageBackground, Toast } from '../components'
 import { AuthInitializer } from './auth-initializer'
 import { ResultsInitializer } from './results-initializer'
 
@@ -13,7 +13,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <AuthInitializer />
       <ResultsInitializer />
       <Toast />
-      {children}
+      <PageBackground>{children}</PageBackground>
     </Provider>
   )
 }

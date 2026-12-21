@@ -1,4 +1,4 @@
-# Сборка как на Vercel: PR в master нельзя смержить, если next build падает
+# Линт, типы, формат и сборка как на Vercel: PR в master нельзя смержить, если что-то падает
 name: Build
 
 on:
@@ -31,6 +31,15 @@ jobs:
 
       - name: Install
         run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Type check
+        run: bun run type-check
+
+      - name: Format check
+        run: bun run format:check
 
       - name: Build
         run: bun run build

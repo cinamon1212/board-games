@@ -6,14 +6,14 @@ import { useSelector } from 'react-redux'
 import {
   GamesList,
   NotFound,
-  HomeCarousel,
-  Header,
+  HomeHero,
   AuthGuard,
+  Loader,
+  LogoutButton,
 } from '@/components'
 
-import { RadialBackground } from './styles'
 import { selectGames, selectGamesLoading } from '@/store'
-import { sortGamesByCount, filterGamesByRegExp } from '@/helpers'
+import { sortGamesByCount, filterGamesByTitle } from '@/helpers'
 import { useDebounce } from '@/hooks'
 import { Games } from '@/types'
 
@@ -40,7 +40,7 @@ const Home = () => {
     if (!Array.isArray(sortedGames)) {
       return []
     }
-    return filterGamesByRegExp(sortedGames, debouncedValue)
+    return filterGamesByTitle(sortedGames, debouncedValue)
   }, [sortedGames, debouncedValue])
 
   // Карусель всегда по полному списку (поиск не влияет на неё)
@@ -52,30 +52,26 @@ const Home = () => {
   if (loading) {
     return (
       <AuthGuard>
-        <RadialBackground $top={'-50px'} $left={'-30%'} />
-        <div style={{ textAlign: 'center', padding: '50px' }}>
-          Загрузка игр...
-        </div>
-        <RadialBackground $bottom={'-50px'} $right={'-30%'} />
+        <Loader label='Загрузка игр' />
       </AuthGuard>
     )
   }
 
   return (
     <AuthGuard>
-      <RadialBackground $top={'-50px'} $left={'-30%'} />
+      <LogoutButton />
 
-      <HomeCarousel games={carouselGames} />
-
-      <Header inputValue={inputValue} setInputValue={setInputValue} />
+      <HomeHero
+        games={carouselGames}
+        inputValue={inputValue}
+        setInputValue={setInputValue}
+      />
 
       {Array.isArray(games) && games.length > 0 ? (
         <GamesList games={games} />
       ) : (
         <NotFound />
       )}
-
-      <RadialBackground $bottom={'-50px'} $right={'-30%'} />
     </AuthGuard>
   )
 }

@@ -1,34 +1,47 @@
-import { getColorOrGradient } from '@/helpers'
+import { getColorOrGradient, isPrizeEligible } from '@/helpers'
 import { TableProps } from '../Table/types'
 import { CrownIcon } from './CrownIcon'
 
 import {
-  AvatarContainer,
-  AvatarBorder,
-  PlayerPosition,
-  PlayerScore,
-  TopThreeContainer,
+  Avatar,
+  AvatarRing,
+  CaptionPart,
+  PlaceCard,
+  PlaceCaption,
+  PlaceInfo,
   PlayerName,
+  TopThreeContainer,
 } from './styles'
 
 export const Tops = ({ tableDataArr }: TableProps) => {
-  const topThree = tableDataArr.slice(0, 3)
+  const topThree = tableDataArr.filter(isPrizeEligible).slice(0, 3)
+
+  if (topThree.length === 0) return null
+
   return (
     <TopThreeContainer>
-      {topThree.map(({ color, name, avg, winRate }, index) => {
+      {topThree.map(({ id, color, name, avg, winRate }, index) => {
         const position = index + 1
-
         const { color: colorOrGradient } = getColorOrGradient(color)
 
         return (
-          <PlayerPosition key={index} $position={position}>
-            <CrownIcon position={position} />
-            <AvatarBorder $background={colorOrGradient} $position={position}>
-              <AvatarContainer $background={colorOrGradient} />
-            </AvatarBorder>
-            <PlayerName>{name}</PlayerName>
-            <PlayerScore>{avg ? avg : winRate}</PlayerScore>
-          </PlayerPosition>
+          <PlaceCard key={id ?? name} $position={position}>
+            <AvatarRing $position={position}>
+              <Avatar $background={colorOrGradient} />
+            </AvatarRing>
+            <PlaceInfo>
+              <PlayerName title={name}>{name}</PlayerName>
+              <PlaceCaption>
+                <CaptionPart>
+                  <CrownIcon position={position} />
+                  {position} место
+                </CaptionPart>
+                <CaptionPart>
+                  · {avg === undefined ? `${winRate} побед` : `среднее ${avg}`}
+                </CaptionPart>
+              </PlaceCaption>
+            </PlaceInfo>
+          </PlaceCard>
         )
       })}
     </TopThreeContainer>

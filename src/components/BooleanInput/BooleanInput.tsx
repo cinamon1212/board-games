@@ -2,36 +2,40 @@
 
 import { PlayerId } from '@/types'
 
+import { CrownOutlineIcon } from '../Icons'
+
+import { HiddenRadio, HiddenText, WinnerToggle } from './styles'
+
 type BooleanInputProps = {
   name: string
-  value: PlayerId | ''
+  value: PlayerId
   checked: boolean
   onChange: (value: PlayerId) => void
   disabled?: boolean
 }
 
+/** Выбор победителя строки: радиокнопка группы в виде квадратной кнопки-короны */
 export const BooleanInput = ({
   name,
   value,
   checked,
   onChange,
   disabled,
-}: BooleanInputProps) => {
-  return (
-    <input
+}: BooleanInputProps) => (
+  <WinnerToggle
+    $checked={checked}
+    $disabled={disabled}
+    title={checked ? 'Победитель' : 'Отметить победителем'}
+  >
+    <HiddenRadio
       type='radio'
       name={name}
       value={value}
       checked={checked}
-      onChange={(e) => onChange(e.target.value as PlayerId)}
+      onChange={(e) => onChange(e.target.value)}
       disabled={disabled}
-      style={{
-        marginTop: '15px',
-        width: '20px',
-        height: '20px',
-        accentColor: '#F2994A',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-      }}
     />
-  )
-}
+    <CrownOutlineIcon />
+    <HiddenText>Победитель</HiddenText>
+  </WinnerToggle>
+)

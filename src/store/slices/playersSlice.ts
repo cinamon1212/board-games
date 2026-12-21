@@ -1,11 +1,17 @@
-import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit'
+import {
+  createAsyncThunk,
+  createSelector,
+  createSlice,
+  PayloadAction,
+} from '@reduxjs/toolkit'
 
-import { FIREBASE_ERRORS, PLAYERS_ERRORS } from '@/constants'
+import { DB_PATHS, FIREBASE_ERRORS, PLAYERS_ERRORS } from '@/constants'
 import {
   ensureFirebaseAuthReady,
   getFirebaseAuth,
   normalizePlayers,
   readNode,
+  writeCachedNode,
 } from '@/helpers'
 import { PlayerList, PlayersById } from '@/types'
 import type { RootState } from '@/store'
@@ -35,11 +41,16 @@ export const fetchPlayers = createAsyncThunk<
   try {
     await ensureFirebaseAuthReady()
 
-    if (!getFirebaseAuth().currentUser) {
+    const { currentUser } = getFirebaseAuth()
+
+    if (!currentUser) {
       return rejectWithValue(FIREBASE_ERRORS.sessionNotRestored)
     }
 
-    return normalizePlayers(await readNode('players'))
+    const playersData = await readNode(DB_PATHS.players)
+    writeCachedNode(currentUser.uid, DB_PATHS.players, playersData)
+
+    return normalizePlayers(playersData)
   } catch (error) {
     console.error('[fetchPlayers] Error:', error)
     return rejectWithValue(PLAYERS_ERRORS.loadFailed)
@@ -49,7 +60,11 @@ export const fetchPlayers = createAsyncThunk<
 export const playersSlice = createSlice({
   name: 'players',
   initialState,
-  reducers: {},
+  reducers: {
+    setPlayers: (state, action: PayloadAction<PlayersById>) => {
+      state.playersById = action.payload
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchPlayers.pending, (state) => {
@@ -69,9 +84,13 @@ export const playersSlice = createSlice({
   },
 })
 
+export const { setPlayers } = playersSlice.actions
+
 export const selectPlayersById = (state: RootState) => state.players.playersById
 
-export const selectPlayersLoading = (state: RootState) => state.players.loading
+// Как и у игр: при фоновом обновлении уже показанные игроки лоадером не закрываются
+export const selectPlayersLoading = (state: RootState) =>
+  state.players.loading && Object.keys(state.players.playersById).length === 0
 
 export const selectPlayersList = createSelector(
   [selectPlayersById],

@@ -13,8 +13,8 @@ type GamesListProps = {
 export const GamesList = ({ games }: GamesListProps) => {
   return (
     <GamesListWrapper>
-      {games.map((game, i) => (
-        <Game key={i} {...game} />
+      {games.map((game) => (
+        <Game key={game.slug} {...game} />
       ))}
     </GamesListWrapper>
   )

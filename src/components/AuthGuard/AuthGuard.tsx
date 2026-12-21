@@ -17,7 +17,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     if (!initialized) return
 
     if (!isAuth) {
-      router.replace('/registration?message=auth')
+      router.replace('/login')
     }
   }, [initialized, isAuth, router])
 

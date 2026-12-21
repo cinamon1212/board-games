@@ -1,5 +1,5 @@
 import { MessageType } from '@/types'
-import styled, { css, keyframes } from 'styled-components'
+import { styled, css, keyframes } from 'styled-components'
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(-10px); }

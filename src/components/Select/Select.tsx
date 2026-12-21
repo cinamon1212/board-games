@@ -2,12 +2,16 @@
 
 import ReactSelect, { StylesConfig, SingleValue } from 'react-select'
 
+import { COLORS } from '@/constants'
+
 export type Option = {
   value: string
   label: string
 }
 
 type AppSelectProps = {
+  /** id поля ввода, чтобы <label htmlFor> был связан с селектом */
+  inputId?: string
   value: string
   onChange: (value: string) => void
   options: Option[]
@@ -16,53 +20,81 @@ type AppSelectProps = {
 }
 
 const customStyles: StylesConfig<Option, false> = {
+  // Вид как у Input из app/styles: высота, рамка и фон совпадают с полями формы входа
   control: (base, state) => ({
     ...base,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderColor: state.isFocused
-      ? 'rgba(242, 153, 74, 0.8)'
-      : 'rgba(255, 255, 255, 0.08)',
-    borderRadius: '18px',
-    padding: '6px 4px',
+    minHeight: '41px',
+    backgroundColor: COLORS.surface,
+    borderColor: state.isFocused ? COLORS.accent : COLORS.border,
+    borderRadius: '14px',
     boxShadow: 'none',
-    minHeight: '48px',
-    cursor: 'pointer',
+    fontSize: '14px',
+    cursor: state.isDisabled ? 'not-allowed' : 'pointer',
+    opacity: state.isDisabled ? 0.6 : 1,
 
     '&:hover': {
-      borderColor: 'rgba(242, 153, 74, 0.6)',
+      borderColor: state.isFocused ? COLORS.accent : COLORS.borderHover,
     },
+  }),
+
+  valueContainer: (base) => ({
+    ...base,
+    padding: '0 14px',
   }),
 
   menu: (base) => ({
     ...base,
-    marginTop: '8px',
-    backgroundColor: '#13100C',
-    borderRadius: '16px',
+    marginTop: '6px',
+    backgroundColor: COLORS.card,
+    border: `1px solid ${COLORS.border}`,
+    borderRadius: '14px',
     overflow: 'hidden',
+    boxShadow: '0 16px 40px rgba(0, 0, 0, 0.45)',
   }),
 
   option: (base, state) => ({
     ...base,
-    backgroundColor: state.isFocused ? '#F2994A14' : 'transparent',
-    color: '#fff6eb',
+    backgroundColor: state.isFocused ? COLORS.surfaceHover : 'transparent',
+    borderRadius: '10px',
+    color: state.isSelected ? COLORS.accentText : COLORS.text,
+    fontWeight: state.isSelected ? 600 : 400,
+
+    // По умолчанию react-select красит нажатый пункт голубым из своей темы
+    ':active': {
+      backgroundColor: 'rgba(242, 153, 74, 0.16)',
+    },
+    fontSize: '14px',
     cursor: 'pointer',
   }),
 
   singleValue: (base) => ({
     ...base,
-    color: '#fff6eb',
+    color: COLORS.text,
+  }),
+
+  input: (base) => ({
+    ...base,
+    color: COLORS.text,
+  }),
+
+  noOptionsMessage: (base) => ({
+    ...base,
+    color: COLORS.muted,
+    fontSize: '14px',
   }),
 
   placeholder: (base) => ({
     ...base,
-    color: '#aaa',
+    color: COLORS.muted,
   }),
 
-  dropdownIndicator: (base) => ({
+  dropdownIndicator: (base, state) => ({
     ...base,
-    color: '#fff6eb',
+    padding: '0 12px',
+    color: state.isFocused ? COLORS.accent : COLORS.muted,
+
     '&:hover': {
-      color: '#F2994A',
+      color: COLORS.accent,
     },
   }),
 
@@ -74,8 +106,10 @@ const customStyles: StylesConfig<Option, false> = {
     ...base,
     zIndex: 9999,
   }),
+  // Отступ со всех сторон одинаковый: подсветка пункта не прилипает к краям и не оставляет полос
   menuList: (base) => ({
     ...base,
+    padding: '4px',
     maxHeight: '200px',
     overflowY: 'auto',
 
@@ -89,6 +123,7 @@ const customStyles: StylesConfig<Option, false> = {
 }
 
 export const Select = ({
+  inputId,
   value,
   onChange,
   options,
@@ -102,7 +137,8 @@ export const Select = ({
   }
 
   return (
-    <ReactSelect<Option, false>
+    <ReactSelect<Option>
+      inputId={inputId}
       value={selected}
       onChange={handleChange}
       options={options}
@@ -110,7 +146,8 @@ export const Select = ({
       isDisabled={isDisabled}
       styles={customStyles}
       menuPortalTarget={document.body}
-      isSearchable={false}
+      isSearchable
+      noOptionsMessage={() => 'Никого не нашли'}
     />
   )
 }

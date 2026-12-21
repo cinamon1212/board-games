@@ -1,17 +1,27 @@
-import { BREAK_POINTS } from '@/constants'
-import styled from 'styled-components'
+import { BREAK_POINTS, COLORS } from '@/constants'
+import { styled } from 'styled-components'
 
 export const GameTitle = styled.h1`
   font-size: 32px;
-  text-align: start;
-
-  @media (max-width: ${BREAK_POINTS.md}) {
-    text-align: center;
-  }
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
 
   @media (max-width: ${BREAK_POINTS.sm}) {
     font-size: 24px;
   }
+`
+
+/** Панель действий страницы игры: возврат на главную и добавление результата */
+export const PageToolbar = styled.div`
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
 `
 
 export const PageWrapper = styled.div`
@@ -23,16 +33,12 @@ export const PageWrapper = styled.div`
   align-items: center;
   justify-content: center;
   height: 100%;
-  gap: 64px;
-  padding: 16px;
   min-height: 100%;
+  /* Внешние отступы задаёт AuthGuard: свои поверх них удваивали поля */
+  gap: 32px;
 
   @media (min-width: ${BREAK_POINTS.md}) {
-    padding: 32px 64px;
-  }
-
-  @media (min-width: ${BREAK_POINTS.xl}) {
-    padding: 64px 128px;
+    gap: 48px;
   }
 `
 
@@ -49,26 +55,35 @@ export const BarWrapper = styled.div`
   height: 70vh;
   width: 100%;
 `
-export const TitleWrapper = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-  flex-direction: column;
-
-  @media (max-width: ${BREAK_POINTS.md}) {
-    align-items: center;
-  }
-`
-
+/** Шапка: название игры и под ним карточки трёх лучших */
 export const StatisticWrapper = styled.div`
   display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 48px;
-  flex-direction: row;
+  flex-direction: column;
+  gap: 20px;
   width: 100%;
+`
 
-  @media (max-width: ${BREAK_POINTS.md}) {
-    flex-direction: column;
-  }
+export const EmptyResultsCard = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  border: 1px dashed ${COLORS.border};
+  border-radius: 14px;
+  text-align: center;
+`
+
+export const EmptyResultsTitle = styled.h2`
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: ${COLORS.text};
+`
+
+export const EmptyResultsText = styled.p`
+  margin: 0;
+  max-width: 360px;
+  font-size: 14px;
+  color: ${COLORS.muted};
 `

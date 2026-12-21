@@ -5,14 +5,16 @@ import { createPortal } from 'react-dom'
 import { useSelector } from 'react-redux'
 
 import { useAdmin } from '@/hooks'
-import { BooleanResultValue, GameTitles, NumericResultValue } from '@/types'
+import { BooleanResultValue, NumericResultValue } from '@/types'
 import {
   useAppDispatch,
   setMessage,
   saveGameResult,
   selectPlayersById,
 } from '@/store'
-import { ButtonPrimary } from '@/app/styles'
+import { ButtonTinted } from '@/app/styles'
+
+import { CloseIcon } from '../Icons'
 import { GAME_RESULT_MESSAGES } from '@/constants'
 
 import {
@@ -26,18 +28,18 @@ import {
   ButtonDescription,
   CloseButton,
   FieldGroup,
-  FormActions,
   FormContent,
   FormHeader,
   FormSubtitle,
   FormTitle,
   ModalCard,
   ModalOverlay,
+  SubmitButton,
 } from './styles'
 import { useGameResultForm } from './useGameResultForm'
 
 type GameButtonProps = {
-  title: GameTitles
+  title: string
   slug: string
   isBoolean?: boolean
 }
@@ -67,7 +69,7 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
 
   // Блокируем скролл и закрываем по Esc, пока модалка открыта
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen) return undefined
 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -100,7 +102,6 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
 
       await dispatch(
         saveGameResult({
-          title,
           slug,
           isBoolean: !!isBoolean,
           results,
@@ -132,14 +133,15 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
 
   return (
     <>
-      <ButtonPrimary
+      <ButtonTinted
         type='button'
         onClick={() => setIsOpen(true)}
         aria-haspopup='dialog'
         aria-expanded={isOpen}
       >
+        <span aria-hidden>+</span>
         Добавить результат
-      </ButtonPrimary>
+      </ButtonTinted>
 
       {isOpen &&
         typeof document !== 'undefined' &&
@@ -162,17 +164,15 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
                   disabled={isSubmitting}
                   aria-label='Закрыть окно'
                 >
-                  ×
+                  <CloseIcon />
                 </CloseButton>
               </FormHeader>
 
               <FormContent onSubmit={handleSubmit}>
                 <FieldGroup>
-                  {rows.map((row, index) => (
+                  {rows.map((row) => (
                     <PlayerFormRow
-                      // Строки без id: состояние полей целиком в rows, поэтому ключ по индексу безопасен
-                      key={index}
-                      index={index}
+                      key={row.id}
                       row={row}
                       title={title}
                       isBoolean={isBoolean}
@@ -192,7 +192,7 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
                     onClick={addRow}
                     disabled={isSubmitting || !hasFreePlayers}
                   >
-                    Добавить игрока
+                    <span aria-hidden>+</span> Добавить игрока
                   </AddPlayerButton>
 
                   <ButtonDescription>
@@ -203,14 +203,9 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
                   </ButtonDescription>
                 </FieldGroup>
 
-                <FormActions>
-                  <ButtonPrimary
-                    type='submit'
-                    disabled={isSubmitting || !isValid}
-                  >
-                    {isSubmitting ? 'Сохраняем...' : 'Добавить результат'}
-                  </ButtonPrimary>
-                </FormActions>
+                <SubmitButton type='submit' disabled={isSubmitting || !isValid}>
+                  {isSubmitting ? 'Сохраняем...' : 'Сохранить результат'}
+                </SubmitButton>
               </FormContent>
             </ModalCard>
           </ModalOverlay>,

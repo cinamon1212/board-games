@@ -5,12 +5,18 @@ import { useMemo } from 'react'
 import { Select } from '../Select'
 import { BooleanInput } from '../BooleanInput'
 import { NumericInput } from '../NumericInput'
+import { TrashIcon } from '../Icons'
 
-import { Field, FieldLabel, PlayerRow, RemovePlayerButton } from './styles'
+import {
+  Field,
+  FieldLabel,
+  PlayerRow,
+  ScoreField,
+  RemovePlayerButton,
+} from './styles'
 import { PlayerFormRowProps } from './types'
 
 export const PlayerFormRow = ({
-  index,
   row,
   title,
   isBoolean,
@@ -28,54 +34,56 @@ export const PlayerFormRow = ({
     return Object.values(playersById)
       .filter(({ id }) => id === row.player || !taken.has(id))
       .map(({ id, name }) => ({ value: id, label: name }))
+      .toSorted((a, b) => a.label.localeCompare(b.label, 'ru'))
   }, [playersById, selectedPlayers, row.player])
 
   return (
     <PlayerRow>
       <Field>
-        <FieldLabel htmlFor={`player-${index}`}>Игрок</FieldLabel>
+        <FieldLabel htmlFor={`player-${row.id}`}>Игрок</FieldLabel>
 
         <Select
+          inputId={`player-${row.id}`}
           value={row.player}
-          onChange={(value) => onUpdatePlayer(index, value)}
+          onChange={(value) => onUpdatePlayer(row.id, value)}
           isDisabled={isSubmitting}
           options={options}
         />
       </Field>
 
       {isBoolean ? (
-        <Field>
-          <FieldLabel>Победитель</FieldLabel>
-          <BooleanInput
-            name={`winner-${title}`}
-            value={row.player}
-            checked={winner === row.player}
-            onChange={(value) => onSetWinner(value)}
-            disabled={isSubmitting || !row.player}
-          />
-        </Field>
+        <BooleanInput
+          name={`winner-${title}`}
+          value={row.player}
+          // Пока игрок не выбран, его id и пустой победитель оба '' — это не победа
+          checked={!!row.player && winner === row.player}
+          onChange={(value) => onSetWinner(value)}
+          disabled={isSubmitting || !row.player}
+        />
       ) : (
-        <Field>
-          <FieldLabel htmlFor={`score-${index}`}>Результат</FieldLabel>
+        <ScoreField>
+          <FieldLabel htmlFor={`score-${row.id}`}>Результат</FieldLabel>
 
           <NumericInput
-            id={`score-${index}`}
+            id={`score-${row.id}`}
             type='number'
             inputMode='numeric'
-            placeholder='0'
+            placeholder='—'
             value={row.score ?? ''}
-            onChange={(e) => onUpdateScore(index, e.target.value)}
+            onChange={(e) => onUpdateScore(row.id, e.target.value)}
             disabled={isSubmitting}
           />
-        </Field>
+        </ScoreField>
       )}
 
       <RemovePlayerButton
         type='button'
-        onClick={() => onRemove(index)}
+        onClick={() => onRemove(row.id)}
         disabled={isSubmitting}
+        aria-label='Удалить игрока'
+        title='Удалить игрока'
       >
-        Удалить
+        <TrashIcon />
       </RemovePlayerButton>
     </PlayerRow>
   )

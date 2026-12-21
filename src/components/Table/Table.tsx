@@ -14,8 +14,12 @@ import {
 } from './styles'
 
 import { TableData } from '@/types'
-import { getColorOrGradient, getNextSortState } from '@/helpers'
-import { TABLE_COLUMNS, TABLE_SORT_STATES } from '@/constants'
+import {
+  compareTableValues,
+  getColorOrGradient,
+  getNextSortState,
+} from '@/helpers'
+import { COLORS, TABLE_COLUMNS, TABLE_SORT_STATES } from '@/constants'
 
 export const Table = ({ tableDataArr }: TableProps) => {
   const { none, asc, desc } = TABLE_SORT_STATES
@@ -33,18 +37,16 @@ export const Table = ({ tableDataArr }: TableProps) => {
     setSortConfig({ key, direction: newDirection })
   }
 
-  const sortedData = [...tableDataArr].sort((a, b) => {
-    if (direction === none || !configKey) return 0
-
-    const valueA = a[configKey]
-    const valueB = b[configKey]
-
-    if (valueA && valueB) {
-      if (valueA < valueB) return direction === asc ? -1 : 1
-      if (valueA > valueB) return direction === asc ? 1 : -1
-    }
-    return 0
-  })
+  const sortedData =
+    direction === none || !configKey
+      ? tableDataArr
+      : tableDataArr.toSorted((a, b) =>
+          compareTableValues(
+            a[configKey],
+            b[configKey],
+            direction === asc ? 'asc' : 'desc',
+          ),
+        )
 
   const renderSortIcon = (key: keyof TableData): string => {
     if (configKey !== key) return ''
@@ -59,14 +61,14 @@ export const Table = ({ tableDataArr }: TableProps) => {
     <TableWrapper>
       <TableStyled>
         <thead>
-          <TableRow $hoverBgColor='#32281d'>
-            {TABLE_COLUMNS.map(({ field, headerName }, index) => (
+          <TableRow $hoverBgColor={COLORS.surfaceHover}>
+            {TABLE_COLUMNS.map(({ field, headerName }) => (
               <TableCell
-                key={index}
+                key={field}
                 as={'th'}
                 style={headCellStyle}
                 onClick={() => handleSort(field)}
-                $bgColor={'#261e16'}
+                $bgColor={COLORS.surface}
               >
                 {headerName}
                 <SortIcon>{renderSortIcon(field)}</SortIcon>
@@ -75,15 +77,18 @@ export const Table = ({ tableDataArr }: TableProps) => {
           </TableRow>
         </thead>
         <tbody>
-          {sortedData.map((row, rowIndex) => (
-            <TableRow key={rowIndex} $hoverBgColor='#32281d'>
-              {TABLE_COLUMNS.map(({ field }, index) => {
+          {sortedData.map((row) => (
+            <TableRow
+              key={row.id ?? row.name}
+              $hoverBgColor={COLORS.surfaceHover}
+            >
+              {TABLE_COLUMNS.map(({ field }) => {
                 const { color: colorOrGradient, isGradient } =
                   getColorOrGradient(row.color)
 
                 return (
                   <TableCell
-                    key={index}
+                    key={field}
                     $color={field === 'name' ? colorOrGradient : undefined}
                     $isGradient={field === 'name' && isGradient}
                   >

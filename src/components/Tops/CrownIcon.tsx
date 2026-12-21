@@ -10,11 +10,11 @@ export const CrownIcon = ({ position }: CrownIconProps) => {
   const gradientId = `crownGradient-${position}`
 
   return (
-    <CrownContainer>
+    <CrownContainer aria-hidden>
       <svg
         xmlns='http://www.w3.org/2000/svg'
         version='1.0'
-        width='48px'
+        width='22px'
         viewBox='0 0 1280.000000 734.000000'
         preserveAspectRatio='xMidYMid meet'
       >

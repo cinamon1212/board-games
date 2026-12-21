@@ -1,4 +1,17 @@
-import styled from 'styled-components'
+import { css, styled } from 'styled-components'
+
+import { ButtonTinted, secondaryButtonStyles } from '@/app/styles'
+import { BREAK_POINTS, COLORS } from '@/constants'
+
+/** Подпись колонки видна только у первой строки, у остальных остаётся для чтения с экрана */
+const visuallyHidden = css`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+`
 
 export const ModalOverlay = styled.div`
   position: fixed;
@@ -12,28 +25,20 @@ export const ModalOverlay = styled.div`
   backdrop-filter: blur(14px);
 `
 
+/** Карточка в стиле формы входа: та же рамка, фон и скругление */
 export const ModalCard = styled.div`
-  width: min(100%, 720px);
+  width: min(100%, 560px);
   max-height: min(90vh, 760px);
   overflow: auto;
-
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 28px;
-  padding: 28px;
-
-  background:
-    linear-gradient(180deg, rgba(49, 34, 24, 0.98), rgba(21, 18, 16, 0.98)),
-    #151210;
-
-  box-shadow:
-    0 40px 100px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+  padding: 24px;
+  border: 1px solid ${COLORS.border};
+  border-radius: 16px;
+  background: ${COLORS.card};
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  scrollbar-width: none;
 
   &::-webkit-scrollbar {
-    display: none; /* Chrome/Safari */
+    display: none;
   }
 `
 
@@ -42,167 +47,103 @@ export const FormHeader = styled.div`
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 `
 
 export const FormTitle = styled.h3`
-  font-size: 28px;
+  font-size: 20px;
   font-weight: 700;
-  color: #fff6eb;
+  color: ${COLORS.text};
 `
 
 export const FormSubtitle = styled.p`
-  margin-top: 8px;
-  color: rgba(255, 246, 235, 0.72);
+  margin-top: 4px;
+  font-size: 14px;
+  color: ${COLORS.muted};
   line-height: 1.5;
 `
 
+/** Квадратная кнопка-иконка высотой с поле: закрыть окно, удалить игрока */
+const iconButtonStyles = css`
+  ${secondaryButtonStyles}
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 41px;
+  height: 41px;
+  padding: 0;
+  color: ${COLORS.muted};
+
+  &:hover:not(:disabled) {
+    color: ${COLORS.text};
+  }
+`
+
 export const CloseButton = styled.button`
-  border: none;
-  background: transparent;
-  color: rgba(255, 246, 235, 0.72);
-  font-size: 32px;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    color 200ms ease,
-    opacity 200ms ease;
-
-  &:hover {
-    color: #fff6eb;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+  ${iconButtonStyles}
 `
 
 export const FormContent = styled.form`
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 `
 
 export const FieldGroup = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 `
 
 export const Field = styled.div`
   display: flex;
   flex-direction: column;
-  align-self: start;
-  text-align: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 `
 
 export const FieldLabel = styled.label`
-  color: rgba(255, 246, 235, 0.88);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  color: ${COLORS.label};
+`
+
+export const ScoreField = styled(Field)`
+  width: 120px;
+
+  @media (max-width: ${BREAK_POINTS.sm}) {
+    width: 96px;
+  }
 `
 
 export const AddPlayerButton = styled.button`
-  border: 1px dashed rgba(242, 153, 74, 0.56);
-  border-radius: 18px;
-  padding: 14px 18px;
-  background: rgba(242, 153, 74, 0.08);
-  color: #f8bb82;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 200ms ease,
-    border-color 200ms ease,
-    opacity 200ms ease;
-
-  &:hover {
-    background: rgba(242, 153, 74, 0.14);
-    border-color: rgba(242, 153, 74, 0.78);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+  ${secondaryButtonStyles}
+  border-style: dashed;
+  color: ${COLORS.accentText};
 `
 
 export const RemovePlayerButton = styled.button`
-  margin-top: 25px;
-  align-self: center;
-  border: none;
-  border-radius: 18px;
-  padding: 14px 18px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 246, 235, 0.76);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 200ms ease,
-    color 200ms ease,
-    opacity 200ms ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff6eb;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+  ${iconButtonStyles}
 `
 
+/** Строка игрока: поле на всю ширину, справа компактные колонки одинаковой ширины во всех строках */
 export const PlayerRow = styled.div`
   display: grid;
-  grid-template-columns: 2fr 140px 80px;
-  gap: 12px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: end;
 
-  /* скрываем label внутри всех rows */
-  & label {
-    visibility: hidden;
-  }
-
-  /* показываем label только в первой строке */
-  &:first-of-type label {
-    visibility: visible;
-  }
-
-  & > div:nth-child(2) {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  & > div:nth-child(2) input {
-    width: 100%;
-  }
-
-  & > button {
-    justify-self: center;
-  }
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-
-    & > div:nth-child(2) {
-      justify-content: flex-start;
-    }
-
-    & > button {
-      justify-self: start;
-    }
+  &:not(:first-of-type) ${FieldLabel} {
+    ${visuallyHidden}
   }
 `
 
 export const ButtonDescription = styled.p`
-  color: rgba(255, 246, 235, 0.62);
+  font-size: 13px;
+  color: ${COLORS.muted};
   line-height: 1.5;
 `
 
-export const FormActions = styled.div`
-  display: flex;
-  justify-content: flex-end;
+export const SubmitButton = styled(ButtonTinted)`
+  width: 100%;
 `
