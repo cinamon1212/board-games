@@ -1,4 +1,4 @@
-import { getColorOrGradient } from '@/helpers'
+import { getColorOrGradient, isPrizeEligible } from '@/helpers'
 import { TableProps } from '../Table/types'
 import { CrownIcon } from './CrownIcon'
 
@@ -14,7 +14,9 @@ import {
 } from './styles'
 
 export const Tops = ({ tableDataArr }: TableProps) => {
-  const topThree = tableDataArr.slice(0, 3)
+  const topThree = tableDataArr.filter(isPrizeEligible).slice(0, 3)
+
+  if (topThree.length === 0) return null
 
   return (
     <TopThreeContainer>

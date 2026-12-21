@@ -40,16 +40,9 @@ type GameButtonProps = {
   title: string
   slug: string
   isBoolean?: boolean
-  /** compact — в одном ряду со второстепенными кнопками (панель страницы игры) */
-  size?: 'default' | 'compact'
 }
 
-export const GameButton = ({
-  title,
-  slug,
-  isBoolean,
-  size = 'default',
-}: GameButtonProps) => {
+export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
   const dispatch = useAppDispatch()
   const { isAdmin, isLoading, user } = useAdmin()
   const playersById = useSelector(selectPlayersById)
@@ -140,7 +133,6 @@ export const GameButton = ({
     <>
       <ButtonTinted
         type='button'
-        $size={size}
         onClick={() => setIsOpen(true)}
         aria-haspopup='dialog'
         aria-expanded={isOpen}

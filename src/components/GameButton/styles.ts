@@ -1,5 +1,7 @@
 import { styled } from 'styled-components'
 
+import { buttonSizeStyles } from '@/app/styles'
+
 export const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
@@ -105,12 +107,10 @@ export const FieldLabel = styled.label`
 `
 
 export const AddPlayerButton = styled.button`
+  ${buttonSizeStyles}
   border: 1px dashed rgba(242, 153, 74, 0.56);
-  border-radius: 18px;
-  padding: 14px 18px;
   background: rgba(242, 153, 74, 0.08);
   color: #f8bb82;
-  font-weight: 600;
   cursor: pointer;
   transition:
     background 200ms ease,
@@ -131,12 +131,9 @@ export const AddPlayerButton = styled.button`
 export const RemovePlayerButton = styled.button`
   margin-top: 25px;
   align-self: center;
-  border: none;
-  border-radius: 18px;
-  padding: 14px 18px;
+  ${buttonSizeStyles}
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 246, 235, 0.76);
-  font-weight: 600;
   cursor: pointer;
   transition:
     background 200ms ease,

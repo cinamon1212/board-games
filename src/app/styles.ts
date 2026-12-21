@@ -46,8 +46,8 @@ export const Input = styled.input`
   }
 `
 
-/** Размер компактной кнопки: общий для тонированной и второстепенной, чтобы в ряду они совпадали */
-const compactButtonSize = css`
+/** Единый размер всех кнопок: высота, скругление и шрифт совпадают на любой странице */
+export const buttonSizeStyles = css`
   min-width: 0;
   border: 1px solid transparent;
   border-radius: 14px;
@@ -58,10 +58,7 @@ const compactButtonSize = css`
 
 export const ButtonPrimary = styled.button`
   font-family: var(--font-open-sans), sans-serif;
-  min-width: 220px;
-  border: none;
-  border-radius: 18px;
-  padding: 16px 20px;
+  ${buttonSizeStyles}
   background: linear-gradient(
     135deg,
     rgba(242, 153, 74, 0.78),
@@ -70,16 +67,14 @@ export const ButtonPrimary = styled.button`
   /* Градиент под всей кнопкой: иначе под прозрачной рамкой он повторяется и даёт полосу по краю */
   background-origin: border-box;
   color: #fff8ef;
-  font-size: 15px;
-  font-weight: 700;
   cursor: pointer;
   transition:
     box-shadow 200ms ease,
     opacity 200ms ease;
-  box-shadow: 0 22px 44px rgba(242, 153, 74, 0.14);
+  box-shadow: 0 10px 24px rgba(242, 153, 74, 0.14);
 
   &:hover {
-    box-shadow: 0 28px 50px rgba(242, 153, 74, 0.28);
+    box-shadow: 0 14px 28px rgba(242, 153, 74, 0.24);
   }
 
   &:disabled {
@@ -89,20 +84,16 @@ export const ButtonPrimary = styled.button`
 `
 
 /** Тонированная кнопка действия: полупрозрачный оранжевый фон, без свечения и сдвига */
-export const ButtonTinted = styled.button<{ $size?: 'default' | 'compact' }>`
+export const ButtonTinted = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   font-family: var(--font-open-sans), sans-serif;
-  min-width: 220px;
-  border: 1px solid rgba(242, 153, 74, 0.35);
-  border-radius: 18px;
-  padding: 16px 20px;
+  ${buttonSizeStyles}
+  border-color: rgba(242, 153, 74, 0.35);
   background: rgba(242, 153, 74, 0.16);
   color: ${COLORS.accentText};
-  font-size: 15px;
-  font-weight: 700;
   cursor: pointer;
   transition:
     background 200ms ease,
@@ -118,13 +109,6 @@ export const ButtonTinted = styled.button<{ $size?: 'default' | 'compact' }>`
     opacity: 0.6;
     cursor: not-allowed;
   }
-
-  ${({ $size }) =>
-    $size === 'compact' &&
-    css`
-      ${compactButtonSize}
-      border-color: rgba(242, 153, 74, 0.35);
-    `}
 `
 
 /** Второстепенная кнопка: общий вид для <button> и ссылки */
@@ -132,7 +116,7 @@ export const secondaryButtonStyles = css`
   position: relative;
   z-index: 1;
   font-family: var(--font-open-sans), sans-serif;
-  ${compactButtonSize}
+  ${buttonSizeStyles}
   border-color: ${COLORS.border};
   background: ${COLORS.surface};
   color: ${COLORS.text};

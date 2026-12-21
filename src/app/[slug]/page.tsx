@@ -101,12 +101,7 @@ const GameContent = () => {
     <>
       <PageToolbar>
         <HomeLink />
-        <GameButton
-          title={title}
-          slug={slug}
-          isBoolean={isBoolean}
-          size='compact'
-        />
+        <GameButton title={title} slug={slug} isBoolean={isBoolean} />
       </PageToolbar>
       {content}
     </>

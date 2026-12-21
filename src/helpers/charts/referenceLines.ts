@@ -73,10 +73,14 @@ export const createReferenceLinesPlugin = (
     lines.forEach(({ value, label, labelPlacement }) => {
       const lineY = scales.y.getPixelForValue(value)
       const boxHeight = fontSize + paddingY * 2
-      const centerY =
-        labelPlacement === 'above'
-          ? lineY - offset - boxHeight / 2
-          : lineY + offset + boxHeight / 2
+      const aboveY = lineY - offset - boxHeight / 2
+      const belowY = lineY + offset + boxHeight / 2
+      // У края области графика подпись уходит на другую сторону линии, иначе холст её обрежет
+      const fitsAbove = aboveY - boxHeight / 2 >= chartArea.top
+      const fitsBelow = belowY + boxHeight / 2 <= chartArea.bottom
+      const placeAbove =
+        labelPlacement === 'above' ? fitsAbove || !fitsBelow : !fitsBelow
+      const centerY = placeAbove ? aboveY : belowY
       const textWidth = ctx.measureText(label).width
       const right = chartArea.right - paddingX
 
