@@ -6,8 +6,7 @@ import { useSelector } from 'react-redux'
 import {
   GamesList,
   NotFound,
-  HomeCarousel,
-  Header,
+  HomeHero,
   AuthGuard,
   Loader,
   LogoutButton,
@@ -62,9 +61,11 @@ const Home = () => {
     <AuthGuard>
       <LogoutButton />
 
-      <HomeCarousel games={carouselGames} />
-
-      <Header inputValue={inputValue} setInputValue={setInputValue} />
+      <HomeHero
+        games={carouselGames}
+        inputValue={inputValue}
+        setInputValue={setInputValue}
+      />
 
       {Array.isArray(games) && games.length > 0 ? (
         <GamesList games={games} />

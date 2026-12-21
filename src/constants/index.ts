@@ -18,3 +18,4 @@ export * from './firebase'
 
 export * from './colors'
 export * from './dbPaths'
+export * from './homeCarousel'
