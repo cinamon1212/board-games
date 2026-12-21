@@ -21,7 +21,7 @@ export const FormCard = styled.form`
   padding: 24px;
   border-radius: 16px;
   border: 1px solid ${COLORS.border};
-  background: #1a1511;
+  background: ${COLORS.card};
 `
 
 /** Заголовок нужен для чтения с экрана: визуально его заменяют вкладки */
@@ -68,7 +68,7 @@ export const FormControl = styled.div<{ $invalid?: boolean }>`
 
   label {
     font-size: 13px;
-    color: #b3a89c;
+    color: ${COLORS.label};
   }
 
   input {

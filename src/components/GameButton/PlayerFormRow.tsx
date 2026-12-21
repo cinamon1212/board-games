@@ -5,8 +5,15 @@ import { useMemo } from 'react'
 import { Select } from '../Select'
 import { BooleanInput } from '../BooleanInput'
 import { NumericInput } from '../NumericInput'
+import { TrashIcon } from '../Icons'
 
-import { Field, FieldLabel, PlayerRow, RemovePlayerButton } from './styles'
+import {
+  Field,
+  FieldLabel,
+  PlayerRow,
+  ScoreField,
+  RemovePlayerButton,
+} from './styles'
 import { PlayerFormRowProps } from './types'
 
 export const PlayerFormRow = ({
@@ -27,6 +34,7 @@ export const PlayerFormRow = ({
     return Object.values(playersById)
       .filter(({ id }) => id === row.player || !taken.has(id))
       .map(({ id, name }) => ({ value: id, label: name }))
+      .toSorted((a, b) => a.label.localeCompare(b.label, 'ru'))
   }, [playersById, selectedPlayers, row.player])
 
   return (
@@ -44,38 +52,38 @@ export const PlayerFormRow = ({
       </Field>
 
       {isBoolean ? (
-        <Field>
-          <FieldLabel>Победитель</FieldLabel>
-          <BooleanInput
-            name={`winner-${title}`}
-            value={row.player}
-            checked={winner === row.player}
-            onChange={(value) => onSetWinner(value)}
-            disabled={isSubmitting || !row.player}
-          />
-        </Field>
+        <BooleanInput
+          name={`winner-${title}`}
+          value={row.player}
+          // Пока игрок не выбран, его id и пустой победитель оба '' — это не победа
+          checked={!!row.player && winner === row.player}
+          onChange={(value) => onSetWinner(value)}
+          disabled={isSubmitting || !row.player}
+        />
       ) : (
-        <Field>
+        <ScoreField>
           <FieldLabel htmlFor={`score-${row.id}`}>Результат</FieldLabel>
 
           <NumericInput
             id={`score-${row.id}`}
             type='number'
             inputMode='numeric'
-            placeholder='0'
+            placeholder='—'
             value={row.score ?? ''}
             onChange={(e) => onUpdateScore(row.id, e.target.value)}
             disabled={isSubmitting}
           />
-        </Field>
+        </ScoreField>
       )}
 
       <RemovePlayerButton
         type='button'
         onClick={() => onRemove(row.id)}
         disabled={isSubmitting}
+        aria-label='Удалить игрока'
+        title='Удалить игрока'
       >
-        Удалить
+        <TrashIcon />
       </RemovePlayerButton>
     </PlayerRow>
   )

@@ -9,4 +9,10 @@ export const COLORS = {
   surface: '#261e16',
   surfaceHover: '#32281d',
   border: '#42372e',
+  /** Рамка поля под курсором */
+  borderHover: '#5a4d40',
+  /** Подписи полей формы */
+  label: '#b3a89c',
+  /** Фон карточек форм: вход, добавление результата */
+  card: '#1a1511',
 } as const

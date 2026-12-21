@@ -17,13 +17,18 @@ export const Input = styled.input`
     color: ${COLORS.muted};
   }
 
-  &:hover {
-    border-color: #5a4d40;
+  &:hover:not(:disabled) {
+    border-color: ${COLORS.borderHover};
   }
 
   &:focus {
     border-color: ${COLORS.accent};
     outline: none;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 
   /* Автозаполнение Chrome красит поле в голубой: перекрываем фоном темы через тень */
@@ -42,29 +47,8 @@ export const buttonSizeStyles = css`
   padding: 10px 18px;
   font-size: 14px;
   font-weight: 600;
-`
 
-export const ButtonPrimary = styled.button`
-  font-family: var(--font-open-sans), sans-serif;
-  ${buttonSizeStyles}
-  background: linear-gradient(
-    135deg,
-    rgba(242, 153, 74, 0.78),
-    rgba(242, 153, 74, 0.14)
-  );
-  /* Градиент под всей кнопкой: иначе под прозрачной рамкой он повторяется и даёт полосу по краю */
-  background-origin: border-box;
-  color: #fff8ef;
-  cursor: pointer;
-  transition:
-    box-shadow 200ms ease,
-    opacity 200ms ease;
-  box-shadow: 0 10px 24px rgba(242, 153, 74, 0.14);
-
-  &:hover {
-    box-shadow: 0 14px 28px rgba(242, 153, 74, 0.24);
-  }
-
+  /* Hover и фокус задаются через :not(:disabled): у неактивной кнопки реакции нет */
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
@@ -87,15 +71,10 @@ export const ButtonTinted = styled.button`
     background 200ms ease,
     border-color 200ms ease;
 
-  &:hover,
+  &:hover:not(:disabled),
   &:focus-visible {
     background: rgba(242, 153, 74, 0.26);
     border-color: ${COLORS.accent};
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
   }
 `
 
@@ -113,14 +92,9 @@ export const secondaryButtonStyles = css`
     background 200ms ease,
     border-color 200ms ease;
 
-  &:hover,
+  &:hover:not(:disabled),
   &:focus-visible {
     background: ${COLORS.surfaceHover};
     border-color: ${COLORS.accent};
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
   }
 `

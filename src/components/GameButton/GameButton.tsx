@@ -12,7 +12,9 @@ import {
   saveGameResult,
   selectPlayersById,
 } from '@/store'
-import { ButtonPrimary, ButtonTinted } from '@/app/styles'
+import { ButtonTinted } from '@/app/styles'
+
+import { CloseIcon } from '../Icons'
 import { GAME_RESULT_MESSAGES } from '@/constants'
 
 import {
@@ -26,13 +28,13 @@ import {
   ButtonDescription,
   CloseButton,
   FieldGroup,
-  FormActions,
   FormContent,
   FormHeader,
   FormSubtitle,
   FormTitle,
   ModalCard,
   ModalOverlay,
+  SubmitButton,
 } from './styles'
 import { useGameResultForm } from './useGameResultForm'
 
@@ -162,7 +164,7 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
                   disabled={isSubmitting}
                   aria-label='Закрыть окно'
                 >
-                  ×
+                  <CloseIcon />
                 </CloseButton>
               </FormHeader>
 
@@ -190,7 +192,7 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
                     onClick={addRow}
                     disabled={isSubmitting || !hasFreePlayers}
                   >
-                    Добавить игрока
+                    <span aria-hidden>+</span> Добавить игрока
                   </AddPlayerButton>
 
                   <ButtonDescription>
@@ -201,14 +203,9 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
                   </ButtonDescription>
                 </FieldGroup>
 
-                <FormActions>
-                  <ButtonPrimary
-                    type='submit'
-                    disabled={isSubmitting || !isValid}
-                  >
-                    {isSubmitting ? 'Сохраняем...' : 'Добавить результат'}
-                  </ButtonPrimary>
-                </FormActions>
+                <SubmitButton type='submit' disabled={isSubmitting || !isValid}>
+                  {isSubmitting ? 'Сохраняем...' : 'Сохранить результат'}
+                </SubmitButton>
               </FormContent>
             </ModalCard>
           </ModalOverlay>,
