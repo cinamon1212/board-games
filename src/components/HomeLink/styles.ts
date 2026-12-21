@@ -5,5 +5,4 @@ import { secondaryButtonStyles } from '@/app/styles'
 
 export const HomeLinkStyled = styled(Link)`
   ${secondaryButtonStyles}
-  align-self: flex-start;
 `

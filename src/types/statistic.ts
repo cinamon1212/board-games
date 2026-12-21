@@ -7,6 +7,8 @@ export type GameScoreStatistic = {
   color: string
   /** Значение статистики (очки, количество и т.д.) */
   score: number
+  /** Имя игрока, набравшего это значение (для min и max) */
+  name?: string
 }
 
 /**

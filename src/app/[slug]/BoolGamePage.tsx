@@ -11,14 +11,12 @@ import { getTransformedDataFromBoolGames } from '@/helpers'
 import { Bar } from 'react-chartjs-2'
 
 import { BAR_OPTIONS } from '@/constants'
-import { GameButton } from '@/components'
 
 import { StatisticContainer } from './StatisticContainer'
 
 export const BoolGamePage = ({
   boolGames,
   title,
-  slug,
   playersById,
 }: BoolGamePageProps) => {
   const { data, tableDataArr } = useMemo(
@@ -29,7 +27,6 @@ export const BoolGamePage = ({
   return (
     <PageWrapper>
       <StatisticContainer tableDataArr={tableDataArr} title={title} />
-      <GameButton title={title} slug={slug} isBoolean />
       <BarWrapper>
         <Bar data={data} options={BAR_OPTIONS} />
       </BarWrapper>

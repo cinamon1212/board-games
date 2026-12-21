@@ -12,7 +12,7 @@ import {
   saveGameResult,
   selectPlayersById,
 } from '@/store'
-import { ButtonPrimary } from '@/app/styles'
+import { ButtonPrimary, ButtonTinted } from '@/app/styles'
 import { GAME_RESULT_MESSAGES } from '@/constants'
 
 import {
@@ -40,9 +40,16 @@ type GameButtonProps = {
   title: string
   slug: string
   isBoolean?: boolean
+  /** compact — в одном ряду со второстепенными кнопками (панель страницы игры) */
+  size?: 'default' | 'compact'
 }
 
-export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
+export const GameButton = ({
+  title,
+  slug,
+  isBoolean,
+  size = 'default',
+}: GameButtonProps) => {
   const dispatch = useAppDispatch()
   const { isAdmin, isLoading, user } = useAdmin()
   const playersById = useSelector(selectPlayersById)
@@ -131,14 +138,16 @@ export const GameButton = ({ title, slug, isBoolean }: GameButtonProps) => {
 
   return (
     <>
-      <ButtonPrimary
+      <ButtonTinted
         type='button'
+        $size={size}
         onClick={() => setIsOpen(true)}
         aria-haspopup='dialog'
         aria-expanded={isOpen}
       >
+        <span aria-hidden>+</span>
         Добавить результат
-      </ButtonPrimary>
+      </ButtonTinted>
 
       {isOpen &&
         typeof document !== 'undefined' &&

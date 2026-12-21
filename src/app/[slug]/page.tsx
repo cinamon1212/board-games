@@ -24,10 +24,11 @@ import {
   selectPlayersById,
   selectPlayersLoading,
 } from '@/store'
-import { AuthGuard, HomeLink, Loader } from '@/components'
+import { AuthGuard, GameButton, HomeLink, Loader } from '@/components'
 
 import { NumGamePage } from './NumGamePage'
 import { BoolGamePage } from './BoolGamePage'
+import { PageToolbar } from './styles'
 
 ChartJS.register(
   CategoryScale,
@@ -61,34 +62,60 @@ const GameContent = () => {
   )
 
   // Без профилей вместо имён и цветов в статистике были бы id
-  if (gamesLoading || playersLoading) return <Loader label='Загрузка игры' />
+  if (gamesLoading || playersLoading) {
+    return (
+      <>
+        <PageToolbar>
+          <HomeLink />
+        </PageToolbar>
+        <Loader label='Загрузка игры' />
+      </>
+    )
+  }
 
-  if (!game) return <div>Игра не найдена</div>
+  if (!game) {
+    return (
+      <>
+        <PageToolbar>
+          <HomeLink />
+        </PageToolbar>
+        <div>Игра не найдена</div>
+      </>
+    )
+  }
 
   // Фильтр по параметрам партий (DropdownFilter) скрыт по решению автора: показываем все партии
   const { title, slug, isBoolean } = game
 
-  return isBoolean ? (
+  const content = isBoolean ? (
     <BoolGamePage
       boolGames={boolGames}
       title={title}
-      slug={slug}
       playersById={playersById}
     />
   ) : (
-    <NumGamePage
-      title={title}
-      slug={slug}
-      numGames={numGames}
-      playersById={playersById}
-    />
+    <NumGamePage title={title} numGames={numGames} playersById={playersById} />
+  )
+
+  return (
+    <>
+      <PageToolbar>
+        <HomeLink />
+        <GameButton
+          title={title}
+          slug={slug}
+          isBoolean={isBoolean}
+          size='compact'
+        />
+      </PageToolbar>
+      {content}
+    </>
   )
 }
 
 // AuthGuard снаружи: иначе неавторизованный пользователь видел «Игра не найдена» вместо входа
 const GamePage = () => (
   <AuthGuard>
-    <HomeLink />
     <GameContent />
   </AuthGuard>
 )

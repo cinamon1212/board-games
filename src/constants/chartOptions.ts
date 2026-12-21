@@ -58,3 +58,15 @@ export const BAR_OPTIONS: ChartOptions<'bar'> = {
     // },
   },
 }
+
+/** Пунктирные линии max/avg/min на графике числовых игр */
+export const REFERENCE_LINE_STYLE = {
+  lineColor: 'rgba(154, 143, 131, 0.55)',
+  dash: [6, 6],
+  fontSize: 12,
+  paddingX: 6,
+  paddingY: 3,
+  /** Расстояние от линии до подписи */
+  offset: 4,
+  labelBackground: 'rgba(16, 14, 9, 0.85)',
+} as const

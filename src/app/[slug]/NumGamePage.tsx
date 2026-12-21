@@ -5,8 +5,12 @@ import { LineWrapper, PageWrapper } from './styles'
 
 import { Line } from 'react-chartjs-2'
 
-import { GameButton, Table } from '@/components'
-import { getTransformedDataFromNumGames } from '@/helpers'
+import { Table } from '@/components'
+import {
+  createReferenceLinesPlugin,
+  getReferenceLines,
+  getTransformedDataFromNumGames,
+} from '@/helpers'
 
 import { NumGamePageProps } from './types'
 
@@ -17,7 +21,6 @@ import { StatisticContainer } from './StatisticContainer'
 export const NumGamePage = ({
   numGames,
   title,
-  slug,
   playersById,
 }: NumGamePageProps) => {
   // Мемоизация обязательна: новый gamesForChart на каждый рендер перерисовывал бы график по кругу
@@ -28,18 +31,22 @@ export const NumGamePage = ({
 
   const { highlightedId, options } = useChartHighlight()
   const chartData = useChartData(gamesForChart, highlightedId)
+  const referenceLinesPlugins = useMemo(
+    () => [createReferenceLinesPlugin(getReferenceLines(scoreStats))],
+    [scoreStats],
+  )
 
   return (
     <PageWrapper>
-      <StatisticContainer
-        tableDataArr={tableDataArr}
-        title={title}
-        scoreStats={scoreStats}
-      />
-      <GameButton title={title} slug={slug} />
+      <StatisticContainer tableDataArr={tableDataArr} title={title} />
       {gamesForChart && (
         <LineWrapper>
-          <Line data={chartData} options={options} datasetIdKey='id' />
+          <Line
+            data={chartData}
+            options={options}
+            plugins={referenceLinesPlugins}
+            datasetIdKey='id'
+          />
         </LineWrapper>
       )}
       <Table tableDataArr={tableDataArr} />

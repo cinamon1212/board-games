@@ -1,7 +1,6 @@
 export { GamesList } from './GamesList'
 export { NotFound } from './NotFound'
 export { Table } from './Table'
-export { GameStatistic } from './GameStatistic'
 export { Tops } from './Tops'
 export { DropdownFilter } from './DropdownFilter'
 export { HomeCarousel } from './HomeCarousel'
