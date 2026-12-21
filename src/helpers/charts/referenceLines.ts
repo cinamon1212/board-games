@@ -44,6 +44,9 @@ export const createReferenceLinesPlugin = (
   id: 'referenceLines',
   beforeDatasetsDraw: (chart) => {
     const { ctx, chartArea, scales } = chart
+    // Шкалы y нет, пока у графика нет данных: рисовать линии не от чего
+    const yScale = scales.y
+    if (!yScale || lines.length === 0) return
 
     ctx.save()
     ctx.strokeStyle = REFERENCE_LINE_STYLE.lineColor
@@ -51,7 +54,7 @@ export const createReferenceLinesPlugin = (
     ctx.setLineDash([...REFERENCE_LINE_STYLE.dash])
 
     lines.forEach(({ value }) => {
-      const y = scales.y.getPixelForValue(value)
+      const y = yScale.getPixelForValue(value)
       ctx.beginPath()
       ctx.moveTo(chartArea.left, y)
       ctx.lineTo(chartArea.right, y)
@@ -63,6 +66,8 @@ export const createReferenceLinesPlugin = (
   // Подписи рисуются поверх данных, чтобы линии игроков их не перечёркивали
   afterDatasetsDraw: (chart) => {
     const { ctx, chartArea, scales } = chart
+    const yScale = scales.y
+    if (!yScale || lines.length === 0) return
     const { fontSize, paddingX, paddingY, offset } = REFERENCE_LINE_STYLE
 
     ctx.save()
@@ -71,7 +76,7 @@ export const createReferenceLinesPlugin = (
     ctx.textBaseline = 'middle'
 
     lines.forEach(({ value, label, labelPlacement }) => {
-      const lineY = scales.y.getPixelForValue(value)
+      const lineY = yScale.getPixelForValue(value)
       const boxHeight = fontSize + paddingY * 2
       const aboveY = lineY - offset - boxHeight / 2
       const belowY = lineY + offset + boxHeight / 2

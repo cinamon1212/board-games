@@ -13,7 +13,6 @@ import {
   LogoutButton,
 } from '@/components'
 
-import { RadialBackground } from './styles'
 import { selectGames, selectGamesLoading } from '@/store'
 import { sortGamesByCount, filterGamesByTitle } from '@/helpers'
 import { useDebounce } from '@/hooks'
@@ -54,17 +53,13 @@ const Home = () => {
   if (loading) {
     return (
       <AuthGuard>
-        <RadialBackground $top={'-50px'} $left={'-30%'} />
         <Loader label='Загрузка игр' />
-        <RadialBackground $bottom={'-50px'} $right={'-30%'} />
       </AuthGuard>
     )
   }
 
   return (
     <AuthGuard>
-      <RadialBackground $top={'-50px'} $left={'-30%'} />
-
       <LogoutButton />
 
       <HomeCarousel games={carouselGames} />
@@ -76,8 +71,6 @@ const Home = () => {
       ) : (
         <NotFound />
       )}
-
-      <RadialBackground $bottom={'-50px'} $right={'-30%'} />
     </AuthGuard>
   )
 }

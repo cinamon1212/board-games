@@ -1,48 +1,36 @@
-import { css, styled, CSSProperties } from 'styled-components'
+import { css, styled } from 'styled-components'
 
 import { COLORS } from '@/constants'
-
-export type RadialBackgroundProps = {
-  $top?: CSSProperties['top']
-  $left?: CSSProperties['left']
-  $bottom?: CSSProperties['bottom']
-  $right?: CSSProperties['right']
-}
-
-export const RadialBackground = styled.div<RadialBackgroundProps>`
-  position: absolute;
-  width: 90%;
-  height: 200px;
-  background: radial-gradient(circle at center, #302101 0%, #1a1511 80%);
-  z-index: 0;
-  filter: blur(100px);
-
-  top: ${(props) => props?.$top};
-  bottom: ${(props) => props?.$bottom};
-  left: ${(props) => props?.$left};
-  right: ${(props) => props?.$right};
-`
 
 export const Input = styled.input`
   font-family: var(--font-open-sans), sans-serif;
   width: 100%;
-  border-radius: 16px;
-  background: radial-gradient(circle, #42372e, #2b241e);
-  padding: 12px 42px;
-  box-shadow: -4px -4px 5px -4px #4f4237 inset;
-  border: none;
-  transition: box-shadow 300ms ease;
-  color: whitesmoke;
-  font-size: 16px;
+  border: 1px solid ${COLORS.border};
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: ${COLORS.surface};
+  color: ${COLORS.text};
+  font-size: 14px;
+  transition: border-color 200ms ease;
 
   &::placeholder {
-    color: #696969;
+    color: ${COLORS.muted};
   }
 
-  &:hover,
+  &:hover {
+    border-color: #5a4d40;
+  }
+
   &:focus {
-    box-shadow: -6px -6px 5px -4px #4f4237 inset;
+    border-color: ${COLORS.accent};
     outline: none;
+  }
+
+  /* Автозаполнение Chrome красит поле в голубой: перекрываем фоном темы через тень */
+  &:-webkit-autofill {
+    -webkit-text-fill-color: ${COLORS.text};
+    box-shadow: 0 0 0 1000px ${COLORS.surface} inset;
+    caret-color: ${COLORS.text};
   }
 `
 
@@ -134,18 +122,5 @@ export const secondaryButtonStyles = css`
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-  }
-`
-
-export const LinkWrapper = styled.div`
-  margin-top: 0.5rem;
-  text-align: center;
-
-  a {
-    color: #d2691e;
-
-    &:hover {
-      text-decoration: underline;
-    }
   }
 `

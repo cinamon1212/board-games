@@ -28,6 +28,7 @@ import { AuthGuard, GameButton, HomeLink, Loader } from '@/components'
 
 import { NumGamePage } from './NumGamePage'
 import { BoolGamePage } from './BoolGamePage'
+import { EmptyGameResults } from './EmptyGameResults'
 import { PageToolbar } from './styles'
 
 ChartJS.register(
@@ -87,7 +88,11 @@ const GameContent = () => {
   // Фильтр по параметрам партий (DropdownFilter) скрыт по решению автора: показываем все партии
   const { title, slug, isBoolean } = game
 
-  const content = isBoolean ? (
+  const hasResults = isBoolean ? boolGames.length > 0 : numGames.length > 0
+
+  const content = !hasResults ? (
+    <EmptyGameResults title={title} />
+  ) : isBoolean ? (
     <BoolGamePage
       boolGames={boolGames}
       title={title}

@@ -1,4 +1,4 @@
-import { BREAK_POINTS } from '@/constants'
+import { BREAK_POINTS, COLORS } from '@/constants'
 import { styled } from 'styled-components'
 
 export const GameTitle = styled.h1`
@@ -61,4 +61,29 @@ export const StatisticWrapper = styled.div`
   flex-direction: column;
   gap: 20px;
   width: 100%;
+`
+
+export const EmptyResultsCard = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  border: 1px dashed ${COLORS.border};
+  border-radius: 14px;
+  text-align: center;
+`
+
+export const EmptyResultsTitle = styled.h2`
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: ${COLORS.text};
+`
+
+export const EmptyResultsText = styled.p`
+  margin: 0;
+  max-width: 360px;
+  font-size: 14px;
+  color: ${COLORS.muted};
 `
