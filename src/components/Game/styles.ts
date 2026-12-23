@@ -16,7 +16,6 @@ export const GameWrapper = styled.article`
 
   &:hover {
     box-shadow: -8px -8px 5px -5px #42372e inset;
-    cursor: pointer;
   }
 
   @media (min-width: ${BREAK_POINTS.sm}) {

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 
 import {
@@ -12,13 +12,25 @@ import {
   LogoutButton,
 } from '@/components'
 
-import { selectGames, selectGamesLoading } from '@/store'
+import {
+  selectGames,
+  selectGamesLoading,
+  selectSearchQuery,
+  setSearchQuery,
+  useAppDispatch,
+} from '@/store'
 import { sortGamesByCount, filterGamesByTitle } from '@/helpers'
 import { useDebounce } from '@/hooks'
 import { Games } from '@/types'
 
 const Home = () => {
-  const [inputValue, setInputValue] = useState('')
+  const dispatch = useAppDispatch()
+  // Запрос в сторе: сохраняется при переходе на страницу игры и обратно
+  const inputValue = useSelector(selectSearchQuery)
+  const setInputValue = useCallback(
+    (value: string) => dispatch(setSearchQuery(value)),
+    [dispatch],
+  )
 
   // Получаем игры из Redux (Firebase) - стабильный мемоизированный селектор
   const baseGames = useSelector(selectGames)
