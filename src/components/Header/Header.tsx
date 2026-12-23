@@ -6,7 +6,7 @@ import { AnimatedHeader, HeaderWrapper, Title } from './style'
 
 type HeaderProps = {
   inputValue: string
-  setInputValue: React.Dispatch<React.SetStateAction<string>>
+  setInputValue: (value: string) => void
 }
 
 export const Header = ({ inputValue, setInputValue }: HeaderProps) => {

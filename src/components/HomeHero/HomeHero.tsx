@@ -9,7 +9,7 @@ import { HeroCarouselLayer, HeroContent, HeroWrapper } from './styles'
 type HomeHeroProps = {
   games: Games
   inputValue: string
-  setInputValue: React.Dispatch<React.SetStateAction<string>>
+  setInputValue: (value: string) => void
 }
 
 /** Первый экран главной: приглушённая карусель, поверх неё заголовок и поиск */

@@ -3,7 +3,7 @@ import { ChangeEventHandler } from 'react'
 import { InputIcon, SearchField, SearchInputWrapper } from './styles'
 
 type SearchInputProps = {
-  setInputValue: React.Dispatch<React.SetStateAction<string>>
+  setInputValue: (value: string) => void
   inputValue: string
 }
 
